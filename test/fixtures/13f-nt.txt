@@ -1,0 +1,33 @@
+<SEC-DOCUMENT>0009999992-26-000009.txt : 20261116
+<SEC-HEADER>0009999992-26-000009.hdr.sgml : 20261116
+<ACCEPTANCE-DATETIME>20261116161500
+ACCESSION NUMBER:		0009999992-26-000009
+CONFORMED SUBMISSION TYPE:	13F-NT
+CONFORMED PERIOD OF REPORT:	20260930
+FILED AS OF DATE:		20261116
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>13F-NT
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?>
+<edgarSubmission xmlns="http://www.sec.gov/edgar/thirteenffiler" xmlns:ns1="http://www.sec.gov/edgar/common">
+  <headerData><submissionType>13F-NT</submissionType><filerInfo><periodOfReport>09-30-2026</periodOfReport></filerInfo></headerData>
+  <formData>
+    <coverPage>
+      <reportCalendarOrQuarter>09-30-2026</reportCalendarOrQuarter>
+      <isAmendment>false</isAmendment>
+      <filingManager><name>EXAMPLE ADVISERS LP</name></filingManager>
+      <reportType>13F NOTICE</reportType>
+      <form13FFileNumber>028-77777</form13FFileNumber>
+      <otherManagersInfo><otherManager><cik>0009999993</cik><form13FFileNumber>028-66666</form13FFileNumber><name>EXAMPLE PARENT INC.</name></otherManager></otherManagersInfo>
+    </coverPage>
+    <summaryPage><otherIncludedManagersCount>0</otherIncludedManagersCount><tableEntryTotal>0</tableEntryTotal><tableValueTotal>0</tableValueTotal></summaryPage>
+  </formData>
+</edgarSubmission>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

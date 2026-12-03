@@ -1,0 +1,62 @@
+<SEC-DOCUMENT>0001000046-26-000007.txt : 20261202
+<SEC-HEADER>0001000046-26-000007.hdr.sgml : 20261202
+<ACCEPTANCE-DATETIME>20260702091500
+ACCESSION NUMBER:		0001000046-26-000007
+CONFORMED SUBMISSION TYPE:	4/A
+FILED AS OF DATE:		20261202
+
+ISSUER:		
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			EXAMPLE BANCORP INC
+		CENTRAL INDEX KEY:			0001000046
+		STANDARD INDUSTRIAL CLASSIFICATION:	STATE COMMERCIAL BANKS [6022]
+
+REPORTING-OWNER:	
+
+	OWNER DATA:	
+		COMPANY CONFORMED NAME:			EXAMPLE PARTNERS FUND LP
+		CENTRAL INDEX KEY:			0001999002
+
+REPORTING-OWNER:	
+
+	OWNER DATA:	
+		COMPANY CONFORMED NAME:			DOE ALEX
+		CENTRAL INDEX KEY:			0001999003
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>4/A
+<SEQUENCE>1
+<FILENAME>wk-form4a_1.xml
+<TEXT>
+<XML>
+<?xml version="1.0"?>
+<ownershipDocument>
+    <schemaVersion>X0609</schemaVersion>
+    <documentType>4/A</documentType>
+    <periodOfReport>2026-11-30</periodOfReport>
+    <issuer><issuerCik>0001000046</issuerCik><issuerName>EXAMPLE BANCORP INC</issuerName><issuerTradingSymbol>NYSE: EXB</issuerTradingSymbol></issuer>
+    <reportingOwner>
+        <reportingOwnerId><rptOwnerCik>0001999002</rptOwnerCik><rptOwnerName>EXAMPLE PARTNERS FUND LP</rptOwnerName></reportingOwnerId>
+        <reportingOwnerRelationship><isDirector>false</isDirector><isOfficer>false</isOfficer><isTenPercentOwner>true</isTenPercentOwner><isOther>false</isOther></reportingOwnerRelationship>
+    </reportingOwner>
+    <reportingOwner>
+        <reportingOwnerId><rptOwnerCik>0001999003</rptOwnerCik><rptOwnerName>DOE ALEX</rptOwnerName></reportingOwnerId>
+        <reportingOwnerRelationship><isDirector>true</isDirector><isOfficer>false</isOfficer><isTenPercentOwner>true</isTenPercentOwner><isOther>false</isOther></reportingOwnerRelationship>
+    </reportingOwner>
+    <aff10b5One>false</aff10b5One>
+    <nonDerivativeTable>
+        <nonDerivativeTransaction>
+            <securityTitle><value>Common Stock</value></securityTitle>
+            <transactionDate><value>2026-11-30</value></transactionDate>
+            <transactionCoding><transactionFormType>4</transactionFormType><transactionCode>S</transactionCode><equitySwapInvolved>0</equitySwapInvolved></transactionCoding>
+            <transactionAmounts><transactionShares><value>250000</value></transactionShares><transactionPricePerShare><value>48.125</value></transactionPricePerShare><transactionAcquiredDisposedCode><value>D</value></transactionAcquiredDisposedCode></transactionAmounts>
+            <postTransactionAmounts><sharesOwnedFollowingTransaction><value>9750000</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
+            <ownershipNature><directOrIndirectOwnership><value>I</value></directOrIndirectOwnership><natureOfOwnership><value>See footnote</value></natureOfOwnership></ownershipNature>
+        </nonDerivativeTransaction>
+    </nonDerivativeTable>
+</ownershipDocument>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

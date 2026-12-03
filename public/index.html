@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Trail</title>
+  <meta name="description" content="What institutional investors, corporate insiders and members of Congress have disclosed, and how old each disclosure is. For research and education only.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script src="assets/js/theme.js"></script>
+  <link rel="modulepreload" href="assets/js/app.js">
+  <link rel="modulepreload" href="assets/js/dom.js">
+  <link rel="modulepreload" href="assets/js/format.js">
+  <link rel="modulepreload" href="assets/js/data.js">
+  <link rel="modulepreload" href="assets/js/router.js">
+  <link rel="modulepreload" href="assets/js/ui.js">
+  <link rel="modulepreload" href="assets/js/glossary.js">
+  <link rel="modulepreload" href="assets/js/views/dashboard.js">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="#/">
+        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M9 7h9l5 5v13H9z" fill="#fff"/><path d="M12 16h8M12 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Paper Trail
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#/" data-nav="dashboard">Dashboard</a>
+        <a href="#/investors" data-nav="investors">Investors</a>
+        <a href="#/stocks" data-nav="stocks">Stocks</a>
+        <a href="#/insiders" data-nav="insiders">Insiders</a>
+        <a href="#/congress" data-nav="congress">Congress</a>
+        <a href="#/about" data-nav="about">About the data</a>
+      </nav>
+      <div class="head-tools">
+        <div class="search" id="search">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="search-input">Find a stock or investor</label>
+          <input id="search-input" type="search" placeholder="Find a stock or investor" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list">
+          <ul class="search-list" id="search-list" role="listbox" aria-label="Search results" hidden></ul>
+        </div>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 9.6A5.8 5.8 0 016.4 2.5a5.8 5.8 0 107.1 7.1z" fill="currentColor"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <aside id="banner" aria-label="Notice about the data shown" hidden></aside>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap" id="view"><p class="loading">Loading the latest filings on file.</p></div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <ul>
+        <li>For research and education only. Not financial advice.</li>
+        <li>13F filings are delayed up to 45 days and show holdings at quarter-end, not current positions.</li>
+        <li>Form 4 and congressional disclosures can lag trades. Verify against the original filing before acting.</li>
+      </ul>
+      <p class="meta">
+        <span>Sources: SEC EDGAR, the Clerk of the U.S. House of Representatives and the connected data providers.</span>
+        <a href="#/about">How the data is collected and its limits</a>
+      </p>
+    </div>
+  </footer>
+
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="wrap"><p>This site needs JavaScript to load the filing data.</p></div></noscript>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

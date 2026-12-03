@@ -1,0 +1,95 @@
+<SEC-DOCUMENT>0009999991-26-000004.txt : 20261116
+<SEC-HEADER>0009999991-26-000004.hdr.sgml : 20261116
+<ACCEPTANCE-DATETIME>20261116160004
+ACCESSION NUMBER:		0009999991-26-000004
+CONFORMED SUBMISSION TYPE:	13F-HR
+PUBLIC DOCUMENT COUNT:		2
+CONFORMED PERIOD OF REPORT:	20260930
+FILED AS OF DATE:		20261116
+DATE AS OF CHANGE:		20261116
+EFFECTIVENESS DATE:		20261116
+
+FILER:
+
+	COMPANY DATA:	
+		COMPANY CONFORMED NAME:			EXAMPLE CAPITAL MANAGEMENT LP
+		CENTRAL INDEX KEY:			0009999991
+		ORGANIZATION NAME:           	
+		IRS NUMBER:				000000000
+		STATE OF INCORPORATION:			DE
+		FISCAL YEAR END:			1231
+
+	FILING VALUES:
+		FORM TYPE:		13F-HR
+		SEC ACT:		1934 Act
+		SEC FILE NUMBER:	028-99999
+		FILM NUMBER:		261234567
+
+	BUSINESS ADDRESS:	
+		STREET 1:		1 EXAMPLE PLAZA
+		CITY:			NEW YORK
+		STATE:			NY
+		ZIP:			10001
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>13F-HR
+<SEQUENCE>1
+<FILENAME>primary_doc.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?>
+<edgarSubmission xmlns="http://www.sec.gov/edgar/thirteenffiler" xmlns:ns1="http://www.sec.gov/edgar/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <schemaVersion>X0202</schemaVersion>
+  <headerData>
+    <submissionType>13F-HR</submissionType>
+    <filerInfo>
+      <liveTestFlag>LIVE</liveTestFlag>
+      <filer><credentials><cik>0009999991</cik><ccc>XXXXXXXX</ccc></credentials></filer>
+      <periodOfReport>09-30-2026</periodOfReport>
+    </filerInfo>
+  </headerData>
+  <formData>
+    <coverPage>
+      <reportCalendarOrQuarter>09-30-2026</reportCalendarOrQuarter>
+      <isAmendment>false</isAmendment>
+      <filingManager>
+        <name>EXAMPLE CAPITAL MANAGEMENT LP</name>
+        <address><ns1:street1>1 EXAMPLE PLAZA</ns1:street1><ns1:city>NEW YORK</ns1:city><ns1:stateOrCountry>NY</ns1:stateOrCountry><ns1:zipCode>10001</ns1:zipCode></address>
+      </filingManager>
+      <reportType>13F HOLDINGS REPORT</reportType>
+      <form13FFileNumber>028-99999</form13FFileNumber>
+      <provideInfoForInstruction5>N</provideInfoForInstruction5>
+    </coverPage>
+    <signatureBlock><name>A. Signer</name><title>CFO</title><phone>212-555-0100</phone><signature>/s/ A. Signer</signature><city>New York</city><stateOrCountry>NY</stateOrCountry><signatureDate>11-16-2026</signatureDate></signatureBlock>
+    <summaryPage>
+      <otherIncludedManagersCount>1</otherIncludedManagersCount>
+      <tableEntryTotal>7</tableEntryTotal>
+      <tableValueTotal>1295000000</tableValueTotal>
+      <isConfidentialOmitted>false</isConfidentialOmitted>
+      <otherManagers2Info><otherManager2><sequenceNumber>1</sequenceNumber><otherManager><form13FFileNumber>028-88888</form13FFileNumber><name>EXAMPLE AFFILIATE LLC</name></otherManager></otherManager2></otherManagers2Info>
+    </summaryPage>
+  </formData>
+</edgarSubmission>
+</XML>
+</TEXT>
+</DOCUMENT>
+<DOCUMENT>
+<TYPE>INFORMATION TABLE
+<SEQUENCE>2
+<FILENAME>infotable.xml
+<TEXT>
+<XML>
+<?xml version="1.0" encoding="UTF-8"?>
+<informationTable xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.sec.gov/edgar/document/thirteenf/informationtable">
+  <infoTable><nameOfIssuer>EXAMPLE SEMICONDUCTOR CORP</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>111111101</cusip><value>300000000</value><shrsOrPrnAmt><sshPrnamt>2000000</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt><investmentDiscretion>DFND</investmentDiscretion><otherManager>1</otherManager><votingAuthority><Sole>2000000</Sole><Shared>0</Shared><None>0</None></votingAuthority></infoTable>
+  <infoTable><nameOfIssuer>EXAMPLE SEMICONDUCTOR CORP</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>111111101</cusip><value>150000000</value><shrsOrPrnAmt><sshPrnamt>1000000</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt><investmentDiscretion>SOLE</investmentDiscretion><votingAuthority><Sole>1000000</Sole><Shared>0</Shared><None>0</None></votingAuthority></infoTable>
+  <infoTable><nameOfIssuer>EXAMPLE BANCORP INC</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>222222202</cusip><value>400000000</value><shrsOrPrnAmt><sshPrnamt>8000000</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt><investmentDiscretion>SOLE</investmentDiscretion><votingAuthority><Sole>8000000</Sole><Shared>0</Shared><None>0</None></votingAuthority></infoTable>
+  <infoTable><nameOfIssuer>EXAMPLE RETAIL GROUP</nameOfIssuer><titleOfClass>CL A</titleOfClass><cusip>333333303</cusip><value>100000000</value><shrsOrPrnAmt><sshPrnamt>500000</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt><investmentDiscretion>SOLE</investmentDiscretion><votingAuthority><Sole>500000</Sole><Shared>0</Shared><None>0</None></votingAuthority></infoTable>
+  <infoTable><nameOfIssuer>EXAMPLE ENERGY CO</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>44444A404</cusip><value>200000000</value><shrsOrPrnAmt><sshPrnamt>10000000</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt><investmentDiscretion>SOLE</investmentDiscretion><votingAuthority><Sole>10000000</Sole><Shared>0</Shared><None>0</None></votingAuthority></infoTable>
+  <infoTable><nameOfIssuer>EXAMPLE SEMICONDUCTOR CORP</nameOfIssuer><titleOfClass>COM</titleOfClass><cusip>111111101</cusip><value>75000000</value><shrsOrPrnAmt><sshPrnamt>500000</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt><putCall>Put</putCall><investmentDiscretion>SOLE</investmentDiscretion><votingAuthority><Sole>0</Sole><Shared>0</Shared><None>500000</None></votingAuthority></infoTable>
+  <infoTable><nameOfIssuer>EXAMPLE HEALTH INC</nameOfIssuer><titleOfClass>NOTE 1.250% 5/1</titleOfClass><cusip>55555B5A5</cusip><value>70000000</value><shrsOrPrnAmt><sshPrnamt>65000000</sshPrnamt><sshPrnamtType>PRN</sshPrnamtType></shrsOrPrnAmt><investmentDiscretion>SOLE</investmentDiscretion><votingAuthority><Sole>0</Sole><Shared>0</Shared><None>65000000</None></votingAuthority></infoTable>
+</informationTable>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

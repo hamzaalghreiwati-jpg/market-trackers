@@ -1,0 +1,125 @@
+# Tracker: tests on every change, and a daily refresh of the live site's data.
+#
+# The refresh runs the same jobs as the Netlify scheduled functions, but with a
+# long time limit, so first loads and backlogs finish in one go. A lease in the
+# site's storage keeps the two from working on the same job at once.
+#
+# Data is written to the site's Netlify Blobs storage. Nothing is committed to
+# main, so a refresh never redeploys the site. A short status summary goes to
+# the `tracker-status` branch for people and for the daily agent to read.
+
+name: Tracker
+
+on:
+  schedule:
+    # Daily at 10:23 UTC: after EDGAR has published the previous day's index and
+    # before US markets open. Off the hour, when GitHub's scheduler is less busy.
+    - cron: '23 10 * * *'
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'Jobs to run: all, or any of 13f form4 enrich congress prices (separated by spaces)'
+        default: 'all'
+      minutes:
+        description: 'Time limit per job, in minutes (use 100 for the very first load)'
+        default: '20'
+      force:
+        description: 'Re-check sources even if they were checked recently'
+        type: boolean
+        default: false
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tracker-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run check:contrast
+
+  refresh:
+    name: Refresh data
+    needs: test
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write # to push the status summary to the tracker-status branch
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
+      TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+      FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Check that the tracker is connected
+        id: connect
+        run: |
+          if [ -z "$SEC_USER_AGENT" ] || [ -z "$NETLIFY_SITE_ID" ] || [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "connected=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Tracker not connected yet::Add the repository secrets SEC_USER_AGENT, NETLIFY_SITE_ID and NETLIFY_AUTH_TOKEN (README, 'Keep it up to date') and this workflow will start refreshing the live site."
+          else
+            echo "connected=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Refresh
+        if: steps.connect.outputs.connected == 'true'
+        env:
+          JOBS: ${{ inputs.jobs || 'all' }}
+          MINUTES: ${{ inputs.minutes || '20' }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: |
+          case "$MINUTES" in ''|*[!0-9]*) MINUTES=20 ;; esac
+          # Job names are checked by the script itself; anything unknown stops the run.
+          node scripts/refresh.mjs $JOBS --budget=$((MINUTES * 60)) --runner=github $FORCE
+
+      - name: Write the status summary
+        if: always() && steps.connect.outputs.connected == 'true'
+        run: |
+          node scripts/publish-status.mjs --out=tracker-status
+          cat tracker-status/STATUS.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the status summary to the tracker-status branch
+        if: always() && steps.connect.outputs.connected == 'true'
+        run: |
+          set -euo pipefail
+          [ -f tracker-status/STATUS.md ] || { echo "No status summary was written."; exit 0; }
+          work="$(mktemp -d)"
+          if git fetch --depth=1 origin tracker-status 2>/dev/null; then
+            git worktree add "$work" FETCH_HEAD
+            git -C "$work" checkout -B tracker-status
+          else
+            git worktree add --detach "$work"
+            git -C "$work" checkout --orphan tracker-status
+            git -C "$work" rm -rf --quiet . || true
+          fi
+          cp tracker-status/STATUS.md tracker-status/status.json "$work"/
+          git -C "$work" add STATUS.md status.json
+          if git -C "$work" diff --cached --quiet; then echo "Status unchanged."; exit 0; fi
+          git -C "$work" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Tracker status $(date -u +%Y-%m-%dT%H:%MZ) [skip ci] [skip netlify]"
+          git -C "$work" push origin HEAD:tracker-status

@@ -1,0 +1,19 @@
+# GitHub Pages settings.
+#
+# GitHub Pages publishes the earlier Hamze Markets pages from the top of this
+# repository. Paper Trail is deployed by Netlify from public/, so everything
+# that belongs to it is kept out of the Pages build.
+exclude:
+  - public
+  - src
+  - scripts
+  - netlify
+  - config
+  - test
+  - agent
+  - node_modules
+  - package.json
+  - package-lock.json
+  - netlify.toml
+  - README.md
+  - AGENTS.md

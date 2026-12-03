@@ -1,0 +1,16 @@
+Description:           Daily Index of EDGAR Dissemination Feed by Form Type
+Date:                  20261201
+Comments:              webmaster@sec.gov
+Anonymous FTP:         ftp://ftp.sec.gov/edgar/
+ 
+ 
+ 
+Form Type   Company Name                                                  CIK         Date Filed  File Name
+---------------------------------------------------------------------------------------------------------------------------------------------
+10-Q        EXAMPLE ENERGY CO                                             1000048     20261201    edgar/data/1000048/0001000048-26-000033.txt
+13F-HR      EXAMPLE CAPITAL MANAGEMENT LP                                 1000049     20261201    edgar/data/1000049/0009999991-26-000004.txt
+4           EXAMPLE HEALTH INC                                            1000051     20261201    edgar/data/1000051/0001000051-26-000019.txt
+4           EXAMPLE SOFTWARE INC                                          1000045     20261201    edgar/data/1000045/0001000045-26-000101.txt
+4           SAMPLE JORDAN A                                               1999001     20261201    edgar/data/1999001/0001000045-26-000101.txt
+4/A         EXAMPLE BANCORP INC                                           1000046     20261201    edgar/data/1000046/0001000046-26-000007.txt
+SC 13G/A    EXAMPLE RETAIL GROUP                                          1000050     20261201    edgar/data/1000050/0001000050-26-000003.txt
