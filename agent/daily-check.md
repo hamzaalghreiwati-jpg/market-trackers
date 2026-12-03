@@ -13,14 +13,20 @@ Read `AGENTS.md` first. Its rules apply to everything below.
 - Recent runs of the `Tracker` workflow (`.github/workflows/tracker.yml`):
   conclusion and time of the last five runs.
 
-If there is no `tracker-status` branch, or the last run says the tracker is not
-connected, the repository secrets have not been added yet. Report that once,
-briefly, and stop. Only the owner can add secrets.
+If there is no `tracker-status` branch, or the last run carries the notice
+"Tracker not connected yet", the repository secrets have not been added. Only
+the owner can add secrets. So that this is reported once and not every day:
+look for an open issue titled "Connect the tracker". If there is none, open it
+with the steps from the README and tell the owner. If it exists, stop without
+a message. Close the issue once the tracker is connected.
 
 ## 2. Decide whether anything needs doing
 
 Nothing needs doing when the summary says `Overall: OK` and the last scheduled
-run succeeded within the past 36 hours. Finish without notifying anyone.
+run succeeded within the past 36 hours. Finish without notifying anyone,
+except on Mondays, when a short summary goes to the owner: the 13F quarter and
+how many tracked managers have filed, the newest Form 4 filing date, the newest
+congressional disclosure, and whether prices are connected.
 
 Otherwise work through what the summary lists under "Needs attention":
 
@@ -39,7 +45,9 @@ the dashboard quarter moved forward and that most tracked managers are on it.
 
 ## 4. Report
 
-Tell the owner only when something needs their attention or when you opened a
-pull request. Say what is wrong, what you did, and what only they can do, in a
-few lines. Never merge your own pull request, never push to `main`, and never
+Tell the owner only when something needs their attention, when you opened or
+updated a pull request or an issue, or for the Monday summary. Say what is
+wrong, what you did, and what only they can do, in a few lines. Before opening
+a pull request or an issue, look for an open one about the same problem and add
+to it. Never merge your own pull request, never push to `main`, and never
 enter or request secrets.
