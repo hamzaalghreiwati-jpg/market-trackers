@@ -154,7 +154,7 @@ The list is `config/managers.json`. Each entry is one line:
 { "cik": "1067983", "label": "Berkshire Hathaway", "edgarName": "BERKSHIRE HATHAWAY INC" }
 ```
 
-- **Add:** find the manager at https://www.sec.gov/edgar/searchedgar/companysearch,
+- **Add:** look the manager up at https://www.sec.gov/search-filings/cik-lookup,
   copy its CIK number, and check its filing list contains `13F-HR`. Some
   managers file only a notice (`13F-NT`) because a parent files for them; use
   the entity that files `13F-HR`. Add a line with the CIK and the name you want
