@@ -37,6 +37,15 @@ keep the site lawful, honest about its data, and cheap to run.
 9. **Sample data stays obviously fake.** Fictional tickers and people only, and
    `sample: true` on every sample document.
 
+10. **Private mode fails closed.** When `TRACKER_ORIGIN` is set, live data
+    goes only to a request carrying a pass that the tracker app has confirmed
+    (`src/lib/access.mjs`), and is never put in a shared cache. The tracker
+    app alone decides who gets a pass: do not add a second way in here (a
+    list, a role, a default, a key in the address). An answer from the tracker
+    app that is missing, late or unclear is a no. A person's sign-in to the
+    tracker app must never be sent to this site, only a pass. Nothing that
+    identifies the tracker app or its people is written in this repository.
+
 ## How to change things
 
 - Work on a branch and open a pull request. Do not push to `main` directly.

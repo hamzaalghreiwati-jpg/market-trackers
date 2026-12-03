@@ -5,6 +5,7 @@ import { h, clear, announce, icon } from './dom.js';
 import { init, site, load } from './data.js';
 import { parseHash, href } from './router.js';
 import { installGlossary, hideTip, emptyState } from './ui.js';
+import { embed, notifyRoute, onGo } from './embed.js';
 
 const ROUTES = [
   { nav: 'dashboard', match: (p) => p.length === 0, view: () => import('./views/dashboard.js') },
@@ -38,6 +39,29 @@ function notFound() {
   };
 }
 
+/** Private mode without a valid sign-in: no data, no sample data, just where to go. */
+function locked() {
+  const info = site.locked ?? {};
+  const why = {
+    unavailable: 'The tracker app could not be asked about this visit just now. Try again in a moment.',
+    misconfigured: 'Private mode is not set up correctly on this site, so no data is shown.',
+  }[info.error] ?? 'It opens from inside its owner\'s tracker app, for the people that app lets in.';
+  // Inside the tracker app's own frame the useful thing is to ask again. Anywhere else there is nothing to offer:
+  // the page does not know, and is not told, where the tracker app lives.
+  let action = null;
+  if (embed.parent) {
+    const retry = h('button', { type: 'button', class: 'btn' }, 'Try again');
+    retry.addEventListener('click', () => location.reload());
+    action = h('p', null, retry);
+  }
+  return {
+    title: 'Private',
+    node: h('div', null,
+      h('div', { class: 'page-head' }, h('h1', null, 'This site is private'), h('p', { class: 'lede' }, why)),
+      action),
+  };
+}
+
 function failed(err) {
   const retry = h('button', { type: 'button', class: 'btn' }, 'Try again');
   retry.addEventListener('click', navigate);
@@ -59,11 +83,14 @@ async function navigate() {
     if (mine === token) clear(view).append(h('p', { class: 'loading' }, 'Loading the latest filings on file.'));
   }, 300);
   try {
-    const result = match ? await (await match.view()).render(route) : notFound();
+    await init();
+    document.documentElement.classList.toggle('locked', site.mode === 'locked');
+    const result = site.mode === 'locked' ? locked() : match ? await (await match.view()).render(route) : notFound();
     if (mine !== token) return;
     clearTimeout(slow);
     clear(view).append(result.node);
     document.title = result.title ? `${result.title} – Paper Trail` : 'Paper Trail';
+    notifyRoute(match?.nav);
     if (!firstLoad) {
       window.scrollTo(0, 0);
       main.focus({ preventScroll: true });
@@ -209,6 +236,10 @@ document.querySelector('.skip')?.addEventListener('click', (e) => {
   main.focus();
   main.scrollIntoView();
 });
+
+// Inside the tracker app, its menu drives navigation. The app has already made the history step for its own
+// menu choice, so this page moves without adding a second one (Back then undoes the choice in one press).
+onGo((route) => { location.replace(`#/${route.replace(/^\/+/, '')}`); });
 
 installGlossary();
 setupTheme();

@@ -11,6 +11,7 @@ filings; it makes no recommendations and no predictions.
 - [What is in it](#what-is-in-it)
 - [Look at it first (sample data, no keys)](#look-at-it-first-sample-data-no-keys)
 - [Put it on Netlify](#put-it-on-netlify)
+- [Private mode](#private-mode)
 - [Keep it up to date: the tracker](#keep-it-up-to-date-the-tracker)
 - [Refresh schedule](#refresh-schedule)
 - [Add or remove managers](#add-or-remove-managers)
@@ -68,11 +69,17 @@ are the real default list, but their sample portfolios are invented.
    Keys stay on the server. Nothing in `public/` contains a key or calls a data
    provider; the page only talks to `/api/*` on its own address.
 
-3. **Keep the project private.** Set the project's visibility to private in
-   Netlify (or put it behind a password). The free price-data plans are
-   licensed for personal use, not for showing prices to the public, and federal
-   law restricts commercial use of congressional disclosure reports (see
-   [Data sources and their terms](#data-sources-and-their-terms)).
+3. **Make it private.** The free price-data plans are licensed for personal
+   use, not for showing prices to the public, and federal law restricts
+   commercial use of congressional disclosure reports (see
+   [Data sources and their terms](#data-sources-and-their-terms)). Two ways:
+
+   - *Inside another app of yours* (recommended if you have one with logins):
+     set `TRACKER_ORIGIN` as described under [Private mode](#private-mode).
+     Live data is then served only from inside that app, to the people it
+     lets in.
+   - *On its own*: use Netlify's own access controls for the project. Do not
+     combine this with the first way; a frame cannot log in to Netlify.
 
 4. **Load the data for the first time.** A first load reads about 30 days of
    Form 4 filings (roughly 25,000 requests, an hour and a half at the polite
@@ -89,6 +96,66 @@ are the real default list, but their sample portfolios are invented.
 5. **Check it.** Open *About the data* on the site. The refresh status table
    shows, for every job, when it last completed and whether it is failing.
    The sample banner disappears as soon as one job has run.
+
+## Private mode
+
+Paper Trail can live inside another app that already has logins, as one of its
+sections, and show its data to nobody else. That app is called the tracker app
+here. It decides who may see the section; Paper Trail only checks that a
+visitor was let in by it.
+
+Set one environment variable on the Paper Trail project in Netlify. It is an
+address, not a secret, and nothing about the tracker app or its people is
+stored in this repository:
+
+| Variable | Value |
+| --- | --- |
+| `TRACKER_ORIGIN` | The address of the tracker app, for example `https://<name>.netlify.app` |
+
+With it set:
+
+- `/api/data/*` and `/api/price` answer only requests that carry a pass the
+  tracker app has confirmed. Responses are never kept in a shared cache.
+- Opened directly, the site shows a short "this site is private" page and
+  nothing else: no live data, no sample data, and no hint of where the tracker
+  app is. (A page shown in a frame tells the server which address is framing
+  it and is answered yes or no; the tracker app's address is never sent out.)
+- If the variable is malformed, or the tracker app cannot be asked, the site
+  serves nothing rather than everything.
+
+What the tracker app has to do:
+
+1. Show the site in a frame at `/?embed=1&theme=light|dark`, only to the people
+   who should see it. The frame and the app talk with five messages, each
+   checked against the other side's address: the page asks `pt-token-request`
+   and reports `pt-route`; the app answers `pt-token` and may send `pt-go` and
+   `pt-theme`.
+2. When the page asks, make a pass for the signed-in person (if they are
+   allowed) and send it in `pt-token`; send an empty one to say no. A pass is
+   a long random string, 32 to 256 characters of letters, digits, `-` and `_`,
+   that lasts a few minutes. It must not be the person's sign-in or anything
+   derived from it. A request marked `again: true` means the pass the page
+   holds was refused, so make a new one.
+3. Answer Paper Trail's server when it asks whether a pass is real:
+   `POST <TRACKER_ORIGIN>/api/stock-pass` with `{ "pass": "…" }` returns
+   `200 { "ok": true, "exp": <end time in milliseconds> }` for a pass it made
+   that is still valid, and any other answer otherwise.
+
+Paper Trail trusts a confirmed pass for up to five minutes, never past its
+`exp`. It never sees who the person is.
+
+Keep the Netlify project itself public (no Netlify password or team-only
+setting): the frame could not load it otherwise, and the data is already
+closed by the check above.
+
+Because this repository is public, anyone can open a pull request against it.
+In the Netlify project, leave deploy previews for pull requests from people
+outside the project on "require approval" (the default), or turn deploy
+previews off, so that nobody else's code runs with your settings and keys.
+
+To try it on one machine, run `npm run dev` with `TRACKER_ORIGIN` set to
+`http://localhost:<port>` and a stand-in app on that port that frames the site
+and answers the pass check.
 
 ## Keep it up to date: the tracker
 

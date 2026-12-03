@@ -7,12 +7,22 @@
 import { openStores } from '../../src/lib/store.mjs';
 import { settings } from '../../src/lib/config.mjs';
 import { createPriceProvider, getPrice } from '../../src/prices/service.mjs';
+import { checkAccess } from '../../src/lib/access.mjs';
 
 export default async (req) => {
   const symbol = new URL(req.url).searchParams.get('symbol') ?? '';
   let status;
   let body;
+  let shared = false;
   try {
+    const access = await checkAccess(req);
+    if (!access.ok) {
+      return new Response(JSON.stringify({ error: access.error, message: access.message }), {
+        status: access.status,
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'netlify-cdn-cache-control': 'no-store', 'x-paper-trail': 'api', 'x-content-type-options': 'nosniff' },
+      });
+    }
+    shared = access.mode === 'open';
     const stores = await openStores('netlify');
     ({ status, body } = await getPrice({ symbol, stores, provider: createPriceProvider(process.env, settings), settings }));
   } catch (err) {
@@ -25,8 +35,8 @@ export default async (req) => {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': ok ? 'public, max-age=60, must-revalidate' : 'no-store',
-      'netlify-cdn-cache-control': ok ? 'public, durable, s-maxage=300, stale-while-revalidate=600' : 'no-store',
+      'cache-control': !ok ? 'no-store' : shared ? 'public, max-age=60, must-revalidate' : 'private, max-age=60, must-revalidate',
+      'netlify-cdn-cache-control': ok && shared ? 'public, durable, s-maxage=300, stale-while-revalidate=600' : 'no-store',
       'netlify-vary': 'query=symbol',
       'x-paper-trail': 'api',
       'x-content-type-options': 'nosniff',
