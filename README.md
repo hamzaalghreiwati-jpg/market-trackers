@@ -313,11 +313,13 @@ There is no front-end framework and no bundler. The page reads JSON documents
 from `/api/data/*`; if that API is missing or has no data yet it falls back to
 the bundled sample files and says so.
 
-**Earlier pages.** `index.html`, `gold.html`, `oil.html`, `stocks.html`,
-`portfolio.html` and `markets.html` at the top of the repository are the
-earlier Hamze Markets pages, published by GitHub Pages. They are not part of
-Paper Trail and Netlify does not publish them. `_config.yml` keeps Paper
-Trail's files out of the GitHub Pages build.
+**Earlier pages.** The earlier Hamze Markets pages (`index.html`, `gold.html`,
+`oil.html`, `stocks.html`, `portfolio.html` and `markets.html`) were removed
+from the top of the repository in December 2026. They are not lost: commit
+`9195cd2` is the last one that has them, and
+`git checkout 9195cd2 -- index.html gold.html oil.html stocks.html portfolio.html markets.html`
+puts them back. `_config.yml` keeps the repository's files out of the GitHub
+Pages build, so nothing is published from here.
 
 ## Not verified
 
