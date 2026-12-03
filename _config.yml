@@ -1,8 +1,9 @@
 # GitHub Pages settings.
 #
-# GitHub Pages publishes the earlier Hamze Markets pages from the top of this
-# repository. Paper Trail is deployed by Netlify from public/, so everything
-# that belongs to it is kept out of the Pages build.
+# The earlier Hamze Markets pages were removed from the top of this repository,
+# so GitHub Pages has nothing to publish. Paper Trail is deployed by Netlify
+# from public/. Everything is kept out of the Pages build so that, if Pages is
+# ever left switched on, it publishes no code and no notes from here.
 exclude:
   - public
   - src

@@ -67,4 +67,8 @@ keep the site lawful, honest about its data, and cheap to run.
 | `config/` | `managers.json` (who is tracked) and `settings.json` (limits and windows). |
 | `agent/daily-check.md` | The checklist the daily agent follows. |
 | `test/` | Unit tests and fixtures shaped like real EDGAR responses. |
-| `index.html`, `gold.html`, `oil.html`, `stocks.html`, `portfolio.html`, `markets.html` | The earlier Hamze Markets pages. Not part of Paper Trail; leave them alone. |
+
+The earlier Hamze Markets pages (`index.html`, `gold.html`, `oil.html`,
+`stocks.html`, `portfolio.html`, `markets.html`) were removed from the top of
+the repository in December 2026. Do not add them back unless asked; commit
+`9195cd2` is the last one that has them.
