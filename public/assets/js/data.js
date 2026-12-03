@@ -51,8 +51,13 @@ async function fetchJson(url, { timeoutMs = 15_000, api = false } = {}) {
 export function init() {
   ready ??= (async () => {
     const forced = new URLSearchParams(location.search).get('sample') === '1';
+    // A static copy with no API behind it can say so up front and skip the probe:
+    // <meta name="pt-data" content="sample">
+    const staticCopy = document.querySelector('meta[name="pt-data"]')?.content === 'sample';
     if (forced) {
       site.reason = 'forced';
+    } else if (staticCopy) {
+      site.reason = 'static';
     } else {
       const first = await fetchJson(`${API}status/13f.json`, { api: true, timeoutMs: 6000 });
       if (first.alive) {
