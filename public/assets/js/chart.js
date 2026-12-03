@@ -66,7 +66,8 @@ export function priceChart({ points, symbol, currency = 'USD' }) {
     const { ticks, lo, hi, step } = niceTicks(data[lowI][1], data[highI][1], H < 230 ? 3 : 4);
     const x = (i) => m.l + (i / (n - 1)) * iw;
     const y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * ih;
-    const digits = step < 1 ? 2 : 0;
+    // Enough decimals to print every gridline's value exactly (a 2.5 step must not read $28 for 27.5).
+    const digits = Number.isInteger(step) ? 0 : Number.isInteger(Math.round(step * 1e6) / 1e5) ? 1 : 2;
     const axisLabel = (v) => `${currency === 'USD' ? '$' : ''}${v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 
     const el = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, 'aria-hidden': 'true', focusable: 'false' });
