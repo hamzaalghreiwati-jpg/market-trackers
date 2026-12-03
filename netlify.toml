@@ -1,0 +1,68 @@
+# Paper Trail on Netlify
+#
+# The site in public/ is static. Scheduled functions refresh the data and store
+# it in Netlify Blobs; /api/data/* hands the stored documents to the page.
+# Nothing here commits data to the repository, so a refresh never triggers a
+# deploy.
+
+[build]
+  publish = "public"
+  # There is nothing to compile: Netlify installs dependencies and bundles the
+  # functions on its own. Tests run in GitHub Actions (.github/workflows/tracker.yml).
+  command = "echo 'Static site: nothing to build'"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+
+# ---------- refresh schedule (cron, always UTC) ----------
+# Netlify stops a scheduled function after 30 seconds, so each run does one
+# slice of its job and the next run continues. Change the times here; the
+# README explains what each job needs.
+
+# 13F: managers file around the 45-day deadline (mid February, May, August,
+# November). Every 10 minutes, 07:00-09:59 UTC, on the 10th to the 28th.
+[functions."refresh-13f"]
+  schedule = "*/10 7-9 10-28 2,5,8,11 *"
+
+# 13F: a weekly sweep for amendments and late or early filers (Mondays).
+[functions."refresh-13f-weekly"]
+  schedule = "*/15 7 * * 1"
+
+# Form 4: EDGAR publishes each day's index overnight (US Eastern time), so the
+# previous business day is read Tuesday to Saturday, 09:00-13:50 UTC.
+[functions."refresh-form4"]
+  schedule = "*/10 9-13 * * 2-6"
+
+# Tickers, sectors and share counts for the stocks in the filings.
+[functions."refresh-enrich"]
+  schedule = "*/10 5-6 * * *"
+
+# Congressional disclosures: every four hours.
+[functions."refresh-congress"]
+  schedule = "7 */4 * * *"
+
+# Price snapshot for the most widely held stocks: weekdays during US market hours.
+[functions."refresh-prices"]
+  schedule = "*/15 13-21 * * 1-5"
+
+# ---------- response headers ----------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "geolocation=(), camera=(), microphone=()"
+    Strict-Transport-Security = "max-age=31536000"
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[dev]
+  publish = "public"

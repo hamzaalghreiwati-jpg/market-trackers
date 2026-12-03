@@ -1,0 +1,31 @@
+{
+  "about": "Institutional managers whose Form 13F filings are tracked. To add one, append an entry with its SEC CIK number (find it at https://www.sec.gov/search-filings/cik-lookup). To remove one, delete its entry or set \"enabled\": false. \"label\" is only the display name; the legal name is read from EDGAR on every refresh. See README, section 'Add or remove managers'.",
+  "verified": "Every CIK below was checked against data.sec.gov on 2026-12-03 (EDGAR name shown in 'edgarName').",
+  "managers": [
+    { "cik": 1067983, "label": "Berkshire Hathaway", "edgarName": "BERKSHIRE HATHAWAY INC" },
+    { "cik": 2026053, "label": "Pershing Square", "edgarName": "PERSHING SQUARE INC.", "note": "Pershing Square Capital Management, L.P. (CIK 1336528) has filed 13F notices (13F-NT) since Q2 2026; its holdings are reported by Pershing Square Inc., formerly Pershing Square Holdco, L.P." },
+    { "cik": 1656456, "label": "Appaloosa", "edgarName": "Appaloosa LP" },
+    { "cik": 1061768, "label": "Baupost Group", "edgarName": "BAUPOST GROUP LLC/MA" },
+    { "cik": 1040273, "label": "Third Point", "edgarName": "Third Point LLC" },
+    { "cik": 1489933, "label": "Greenlight (DME Capital Management)", "edgarName": "DME Capital Management, LP", "note": "Greenlight Capital Inc (CIK 1079114) last filed a 13F holdings report for Q4 2023." },
+    { "cik": 1536411, "label": "Duquesne Family Office", "edgarName": "Duquesne Family Office LLC" },
+    { "cik": 1029160, "label": "Soros Fund Management", "edgarName": "SOROS FUND MANAGEMENT LLC" },
+    { "cik": 1167483, "label": "Tiger Global Management", "edgarName": "TIGER GLOBAL MANAGEMENT LLC" },
+    { "cik": 1135730, "label": "Coatue Management", "edgarName": "COATUE MANAGEMENT LLC" },
+    { "cik": 1061165, "label": "Lone Pine Capital", "edgarName": "LONE PINE CAPITAL LLC" },
+    { "cik": 1103804, "label": "Viking Global Investors", "edgarName": "VIKING GLOBAL INVESTORS LP" },
+    { "cik": 921669, "label": "Icahn (Carl C. Icahn)", "edgarName": "ICAHN CARL C" },
+    { "cik": 1791786, "label": "Elliott Investment Management", "edgarName": "Elliott Investment Management L.P." },
+    { "cik": 1418814, "label": "ValueAct", "edgarName": "ValueAct Holdings, L.P." },
+    { "cik": 1517137, "label": "Starboard Value", "edgarName": "Starboard Value LP" },
+    { "cik": 1345471, "label": "Trian Fund Management", "edgarName": "TRIAN FUND MANAGEMENT, L.P." },
+    { "cik": 1350694, "label": "Bridgewater Associates", "edgarName": "Bridgewater Associates, LP" },
+    { "cik": 1037389, "label": "Renaissance Technologies", "edgarName": "RENAISSANCE TECHNOLOGIES LLC" },
+    { "cik": 1166559, "label": "Gates Foundation Trust", "edgarName": "GATES FOUNDATION TRUST" },
+
+    { "cik": 1647251, "label": "TCI Fund Management", "edgarName": "TCI Fund Management Ltd", "enabled": false },
+    { "cik": 1709323, "label": "Himalaya Capital", "edgarName": "Himalaya Capital Management LLC", "enabled": false },
+    { "cik": 1112520, "label": "Akre Capital Management", "edgarName": "AKRE CAPITAL MANAGEMENT LLC", "enabled": false },
+    { "cik": 1541617, "label": "Altimeter Capital", "edgarName": "Altimeter Capital Management, LP", "enabled": false }
+  ]
+}
