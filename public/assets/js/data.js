@@ -5,7 +5,7 @@
 // provider directly. Where that API is missing, or no refresh has run yet, the
 // bundled sample files are used instead and the whole site is marked as sample.
 
-import { embed, connectParent, requestToken } from './embed.js';
+import { embed, connectParent, framingOrigin, requestToken } from './embed.js';
 
 const API = '/api/data/';
 const SAMPLE = 'sample-data/';
@@ -20,7 +20,7 @@ export const site = {
   statuses: {},
   sampleAt: null,
   access: 'open', // 'open' | 'private'
-  locked: null, // when mode is 'locked': { error, message, parent }
+  locked: null, // when mode is 'locked': { error, message }
 };
 
 export class LoadError extends Error {
@@ -39,14 +39,14 @@ async function fetchJson(url, { timeoutMs = 15_000, api = false, retried = false
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const headers = { accept: 'application/json' };
-    // In private mode the visitor's sign-in, handed over by the tracker app, goes with every API request.
+    // In private mode the pass handed over by the tracker app goes with every API request.
     if (api && embed.token) headers.authorization = `Bearer ${embed.token}`;
     const res = await fetch(url, { signal: ctl.signal, headers });
     const alive = res.headers.get('x-paper-trail') === 'api';
     if (api && alive && res.status === 401 && embed.parent && !retried) {
-      // The sign-in lasts an hour: ask for a fresh one and try once more.
+      // A pass lasts a few minutes: ask for a fresh one and try once more.
       clearTimeout(timer);
-      if (await requestToken()) return fetchJson(url, { timeoutMs, api, retried: true });
+      if (await requestToken({ again: true })) return fetchJson(url, { timeoutMs, api, retried: true });
     }
     // A static host answers /api/... with its own 404 page (or the app shell): not our API.
     if (api && !alive) return { alive: false, status: res.status, data: null };
@@ -72,21 +72,22 @@ export function init() {
       site.reason = 'static';
     } else {
       // Is there an API at all, and is the site open or private?
-      const access = await fetchJson('/api/access', { api: true, timeoutMs: 6000 });
+      // A page shown in a frame says which address is framing it; the server answers whether that is the tracker app.
+      const from = embed.framed ? framingOrigin() : '';
+      const access = await fetchJson(`/api/access${from ? `?from=${encodeURIComponent(from)}` : ''}`, { api: true, timeoutMs: 6000 });
       if (access.alive && access.data?.mode === 'private') {
         site.access = 'private';
-        const parent = access.data.parent ?? null;
-        if (connectParent(parent)) await requestToken();
+        if (access.data.framed === true && connectParent(from)) await requestToken();
         if (!embed.token) {
           site.mode = 'locked';
-          site.locked = { error: access.data.problem ? 'misconfigured' : 'signed_out', message: access.data.problem ?? null, parent };
+          site.locked = { error: access.data.problem ? 'misconfigured' : 'signed_out', message: access.data.problem ?? null };
           return site;
         }
       }
       const first = access.alive ? await fetchJson(`${API}status/13f.json`, { api: true, timeoutMs: 6000 }) : { alive: false };
       if (first.alive && (first.status === 401 || first.status === 403 || first.status === 503) && site.access === 'private') {
         site.mode = 'locked';
-        site.locked = { error: first.data?.error ?? 'signed_out', message: first.data?.message ?? null, parent: embed.parent };
+        site.locked = { error: first.data?.error ?? 'signed_out', message: first.data?.message ?? null };
         return site;
       }
       if (first.alive) {

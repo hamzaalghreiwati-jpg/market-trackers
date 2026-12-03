@@ -75,9 +75,9 @@ are the real default list, but their sample portfolios are invented.
    [Data sources and their terms](#data-sources-and-their-terms)). Two ways:
 
    - *Inside another app of yours* (recommended if you have one with logins):
-     set `TRACKER_ROLES_URL` and `TRACKER_ORIGIN` as described under
-     [Private mode](#private-mode). Live data is then served only to people
-     signed in to that app who have been given access.
+     set `TRACKER_ORIGIN` as described under [Private mode](#private-mode).
+     Live data is then served only from inside that app, to the people it
+     lets in.
    - *On its own*: use Netlify's own access controls for the project. Do not
      combine this with the first way; a frame cannot log in to Netlify.
 
@@ -100,38 +100,62 @@ are the real default list, but their sample portfolios are invented.
 ## Private mode
 
 Paper Trail can live inside another app that already has logins, as one of its
-sections. That app (called the tracker app here) must use Firebase sign-in and
-keep one access record per person in its Realtime Database.
+sections, and show its data to nobody else. That app is called the tracker app
+here. It decides who may see the section; Paper Trail only checks that a
+visitor was let in by it.
 
-Set two environment variables on the Paper Trail project in Netlify. They are
-addresses, not secrets, and nothing about the tracker app is stored in this
-repository:
+Set one environment variable on the Paper Trail project in Netlify. It is an
+address, not a secret, and nothing about the tracker app or its people is
+stored in this repository:
 
 | Variable | Value |
 | --- | --- |
-| `TRACKER_ROLES_URL` | Where a person's access record is read: the database address followed by the path of the records, for example `https://<database>.firebasedatabase.app/roles` |
 | `TRACKER_ORIGIN` | The address of the tracker app, for example `https://<name>.netlify.app` |
 
-With both set:
+With it set:
 
-- `/api/data/*` and `/api/price` answer only requests that carry a valid
-  sign-in from the tracker app. The server reads that person's own access
-  record from the tracker's database, as that person; Google's database refuses
-  forged or expired sign-ins. Access is given to the owner, to anyone whose
-  record has `stockMarket: true`, and to admins unless theirs says `false`.
-  Responses are never kept in a shared cache.
-- Opened directly, the site shows a short "this site is private" page with a
-  link to the tracker app. No live data and no sample data.
-- The tracker app shows the site in a frame at `/?embed=1&theme=light|dark` and
-  talks to it with four messages, each checked against the other side's
-  address: the page asks `pt-token-request` and reports `pt-route`; the app
-  answers `pt-token` and may send `pt-go` and `pt-theme`.
-- If only one of the two variables is set, or one is malformed, the site serves
-  nothing rather than everything.
+- `/api/data/*` and `/api/price` answer only requests that carry a pass the
+  tracker app has confirmed. Responses are never kept in a shared cache.
+- Opened directly, the site shows a short "this site is private" page and
+  nothing else: no live data, no sample data, and no hint of where the tracker
+  app is. (A page shown in a frame tells the server which address is framing
+  it and is answered yes or no; the tracker app's address is never sent out.)
+- If the variable is malformed, or the tracker app cannot be asked, the site
+  serves nothing rather than everything.
 
-To try it on one machine: `npm run dev -- --tracker-stub=roles.json` with the
-two variables set (`TRACKER_ORIGIN` may be `http://localhost:<port>`), where
-`roles.json` stands in for the access records.
+What the tracker app has to do:
+
+1. Show the site in a frame at `/?embed=1&theme=light|dark`, only to the people
+   who should see it. The frame and the app talk with five messages, each
+   checked against the other side's address: the page asks `pt-token-request`
+   and reports `pt-route`; the app answers `pt-token` and may send `pt-go` and
+   `pt-theme`.
+2. When the page asks, make a pass for the signed-in person (if they are
+   allowed) and send it in `pt-token`; send an empty one to say no. A pass is
+   a long random string, 32 to 256 characters of letters, digits, `-` and `_`,
+   that lasts a few minutes. It must not be the person's sign-in or anything
+   derived from it. A request marked `again: true` means the pass the page
+   holds was refused, so make a new one.
+3. Answer Paper Trail's server when it asks whether a pass is real:
+   `POST <TRACKER_ORIGIN>/api/stock-pass` with `{ "pass": "…" }` returns
+   `200 { "ok": true, "exp": <end time in milliseconds> }` for a pass it made
+   that is still valid, and any other answer otherwise.
+
+Paper Trail trusts a confirmed pass for up to five minutes, never past its
+`exp`. It never sees who the person is.
+
+Keep the Netlify project itself public (no Netlify password or team-only
+setting): the frame could not load it otherwise, and the data is already
+closed by the check above.
+
+Because this repository is public, anyone can open a pull request against it.
+In the Netlify project, leave deploy previews for pull requests from people
+outside the project on "require approval" (the default), or turn deploy
+previews off, so that nobody else's code runs with your settings and keys.
+
+To try it on one machine, run `npm run dev` with `TRACKER_ORIGIN` set to
+`http://localhost:<port>` and a stand-in app on that port that frames the site
+and answers the pass check.
 
 ## Keep it up to date: the tracker
 

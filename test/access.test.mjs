@@ -1,44 +1,38 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accessConfig, mayOpenStockMarket, parentAllowed, tokenSubject, checkAccess, clearAccessCache } from '../src/lib/access.mjs';
+import { accessConfig, accessAnswer, parentAllowed, passOf, checkAccess, clearAccessCache, CHECK_PATH } from '../src/lib/access.mjs';
 
-const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const NOW = Date.parse('2026-12-03T08:00:00Z');
-// Shaped like a Firebase ID token. The signature is junk: in these tests the "database" below stands in for Google.
-const token = (uid, { exp = NOW / 1000 + 3000 } = {}) => `${b64({ alg: 'RS256', kid: 'k' })}.${b64({ user_id: uid, sub: uid, exp, aud: 'demo' })}.${'s'.repeat(120)}`;
-const ENV = { TRACKER_ROLES_URL: 'https://db.example.firebasedatabase.app/roles', TRACKER_ORIGIN: 'https://tracker.netlify.app' };
-const req = (t) => new Request('https://site.example/api/data/x.json', { headers: t ? { authorization: `Bearer ${t}` } : {} });
+const ENV = { TRACKER_ORIGIN: 'https://tracker.netlify.app' };
+const GOOD = 'p'.repeat(43); // shaped like a pass: 32 random bytes in base64url
+const OTHER = 'q'.repeat(43);
+const req = (pass) => new Request('https://site.example/api/data/x.json', { headers: pass ? { authorization: `Bearer ${pass}` } : {} });
 
-function database(records, { status = 200 } = {}) {
+/** Stands in for the tracker app: it knows which passes it made and when they end. */
+function tracker(passes, { status = null, body = null } = {}) {
   const calls = [];
-  const fetchImpl = async (url) => {
-    calls.push(String(url));
-    if (status !== 200) return new Response('{"error":"Permission denied"}', { status });
-    const uid = new URL(url).pathname.split('/').pop().replace('.json', '');
-    return new Response(JSON.stringify(records[uid] ?? null), { status: 200 });
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({ url: String(url), init });
+    if (status) return new Response(body ?? '{"ok":false}', { status, headers: { 'content-type': 'application/json' } });
+    const { pass } = JSON.parse(init.body);
+    const exp = passes[pass];
+    return exp
+      ? new Response(JSON.stringify({ ok: true, exp }), { status: 200 })
+      : new Response('{"ok":false}', { status: 401 });
   };
   return { fetchImpl, calls };
 }
 
-test('access: open unless both settings are present and well formed', () => {
+test('access: open unless the tracker app is named, and closed when the name is malformed', () => {
   assert.deepEqual(accessConfig({}), { mode: 'open' });
-  assert.equal(accessConfig(ENV).mode, 'tracker');
-  assert.equal(accessConfig({ TRACKER_ROLES_URL: ENV.TRACKER_ROLES_URL }).mode, 'closed', 'half configured fails closed');
-  assert.equal(accessConfig({ ...ENV, TRACKER_ROLES_URL: 'http://db.example/roles' }).mode, 'closed', 'plain http is refused');
-  assert.equal(accessConfig({ ...ENV, TRACKER_ORIGIN: 'https://tracker.netlify.app/path' }).mode, 'closed');
-  assert.equal(accessConfig({ ...ENV, TRACKER_ORIGIN: 'http://localhost:8900' }).mode, 'tracker', 'localhost is allowed for trying it out');
-  assert.equal(accessConfig({ ...ENV, TRACKER_ROLES_URL: `${ENV.TRACKER_ROLES_URL}/` }).rolesUrl, ENV.TRACKER_ROLES_URL);
-});
-
-test('access: who may open the section', () => {
-  assert.equal(mayOpenStockMarket({ role: 'owner' }), true);
-  assert.equal(mayOpenStockMarket({ role: 'owner', stockMarket: false }), true, 'the owner cannot be locked out');
-  assert.equal(mayOpenStockMarket({ role: 'admin' }), true);
-  assert.equal(mayOpenStockMarket({ role: 'admin', stockMarket: false }), false);
-  assert.equal(mayOpenStockMarket({ role: 'manager' }), false);
-  assert.equal(mayOpenStockMarket({ role: 'viewer', stockMarket: true }), true);
-  assert.equal(mayOpenStockMarket({ role: 'viewer', stockMarket: 'yes' }), false, 'only a real true counts');
-  assert.equal(mayOpenStockMarket(null), false);
+  assert.deepEqual(accessConfig({ TRACKER_ORIGIN: '  ' }), { mode: 'open' });
+  assert.deepEqual(accessConfig(ENV), { mode: 'tracker', origin: 'https://tracker.netlify.app' });
+  assert.equal(accessConfig({ TRACKER_ORIGIN: 'https://tracker.netlify.app/' }).origin, 'https://tracker.netlify.app');
+  assert.equal(accessConfig({ TRACKER_ORIGIN: 'https://tracker.netlify.app/path' }).mode, 'closed', 'an address with a path is not an origin');
+  assert.equal(accessConfig({ TRACKER_ORIGIN: 'http://tracker.netlify.app' }).mode, 'closed', 'plain http is refused');
+  assert.equal(accessConfig({ TRACKER_ORIGIN: 'tracker.netlify.app' }).mode, 'closed');
+  assert.equal(accessConfig({ TRACKER_ORIGIN: 'https://user:pw@tracker.netlify.app' }).mode, 'closed');
+  assert.equal(accessConfig({ TRACKER_ORIGIN: 'http://localhost:8900' }).mode, 'tracker', 'localhost is allowed for trying it out');
 });
 
 test('access: only the tracker app or its deploy previews may frame the site', () => {
@@ -52,52 +46,100 @@ test('access: only the tracker app or its deploy previews may frame the site', (
   assert.equal(parentAllowed('http://localhost:8900', 'http://localhost:8900'), true);
 });
 
-test('access: reading the user id out of a token', () => {
-  assert.equal(tokenSubject(token('abc123'), NOW), 'abc123');
-  assert.equal(tokenSubject(token('abc123', { exp: NOW / 1000 - 3600 }), NOW), null, 'expired');
-  assert.equal(tokenSubject('not-a-token', NOW), null);
-  assert.equal(tokenSubject(token('../roles'), NOW), null, 'an id that could change the path is refused');
-  assert.equal(tokenSubject(`${'a'.repeat(60)}.${'b'.repeat(60)}.${'c'.repeat(60)}`, NOW), null, 'three parts that are not JSON');
+test('access: what a visitor is told before any data, which never includes where the tracker app is', () => {
+  assert.deepEqual(accessAnswer(null, {}), { mode: 'open' });
+  assert.deepEqual(accessAnswer('https://tracker.netlify.app', {}), { mode: 'open' });
+  assert.deepEqual(accessAnswer(null, ENV), { mode: 'private', framed: false }, 'opened on its own');
+  assert.deepEqual(accessAnswer('', ENV), { mode: 'private', framed: false });
+  assert.deepEqual(accessAnswer('https://tracker.netlify.app', ENV), { mode: 'private', framed: true }, 'framed by the tracker app');
+  assert.deepEqual(accessAnswer('https://deploy-preview-7--tracker.netlify.app', ENV), { mode: 'private', framed: true }, 'or by one of its deploy previews');
+  assert.deepEqual(accessAnswer('https://elsewhere.netlify.app', ENV), { mode: 'private', framed: false }, 'framed by anything else');
+  assert.deepEqual(accessAnswer(`https://tracker.netlify.app${'/'.repeat(300)}`, ENV), { mode: 'private', framed: false });
+  for (const from of [null, '', 'https://tracker.netlify.app', 'https://elsewhere.netlify.app']) {
+    assert.ok(!JSON.stringify(accessAnswer(from === 'https://tracker.netlify.app' ? 'https://x.example' : from, ENV)).includes('tracker'), 'the answer does not name the tracker app');
+  }
+  const broken = accessAnswer('https://tracker.netlify.app', { TRACKER_ORIGIN: 'tracker.netlify.app' });
+  assert.equal(broken.mode, 'private');
+  assert.equal(broken.framed, false, 'a malformed setting frames nobody');
+  assert.ok(broken.problem && !broken.problem.includes('tracker.netlify.app'));
 });
 
-test('access: open mode needs no sign-in and asks nobody', async () => {
-  const db = database({});
-  assert.deepEqual(await checkAccess(req(), { env: {}, fetchImpl: db.fetchImpl, now: NOW }), { ok: true, mode: 'open' });
-  assert.equal(db.calls.length, 0);
+test('access: reading the pass out of a request', () => {
+  assert.equal(passOf(req(GOOD)), GOOD);
+  assert.equal(passOf(req()), '');
+  assert.equal(passOf(req('short')), '', 'too short to be a pass');
+  assert.equal(passOf(req(`${GOOD}/../x`)), '', 'only letters, digits, - and _');
+  assert.equal(passOf(req('x'.repeat(300))), '', 'too long');
+  assert.equal(passOf(new Request('https://site.example/', { headers: { authorization: `Basic ${GOOD}` } })), '');
 });
 
-test('access: private mode checks the sign-in against the person\'s own access record', async () => {
+test('access: open mode needs no pass and asks nobody', async () => {
+  const app = tracker({});
+  assert.deepEqual(await checkAccess(req(), { env: {}, fetchImpl: app.fetchImpl, now: NOW }), { ok: true, mode: 'open' });
+  assert.equal(app.calls.length, 0);
+});
+
+test('access: private mode serves a pass only once the tracker app has confirmed it', async () => {
   clearAccessCache();
-  const db = database({ owner1: { role: 'owner' }, clerk1: { role: 'viewer' }, friend1: { role: 'viewer', stockMarket: true } });
-  const opts = { env: ENV, fetchImpl: db.fetchImpl, now: NOW };
+  const app = tracker({ [GOOD]: NOW + 10 * 60_000 });
+  const opts = { env: ENV, fetchImpl: app.fetchImpl, now: NOW };
 
   const none = await checkAccess(req(), opts);
   assert.deepEqual([none.ok, none.status, none.error], [false, 401, 'signed_out']);
-  assert.equal(db.calls.length, 0, 'no token, nothing to check');
+  const junk = await checkAccess(req('not a pass'), opts);
+  assert.deepEqual([junk.ok, junk.status], [false, 401]);
+  assert.equal(app.calls.length, 0, 'nothing shaped like a pass, nothing to ask');
 
-  const t = token('owner1');
-  assert.deepEqual(await checkAccess(req(t), opts), { ok: true, mode: 'tracker', uid: 'owner1' });
-  assert.equal(db.calls.length, 1);
-  assert.ok(db.calls[0].startsWith(`${ENV.TRACKER_ROLES_URL}/owner1.json?auth=`), 'the record is read as that person');
-  await checkAccess(req(t), opts);
-  assert.equal(db.calls.length, 1, 'a confirmed sign-in is remembered for a few minutes');
+  assert.deepEqual(await checkAccess(req(GOOD), opts), { ok: true, mode: 'tracker' });
+  assert.equal(app.calls.length, 1);
+  const { url, init } = app.calls[0];
+  assert.equal(url, `${ENV.TRACKER_ORIGIN}${CHECK_PATH}`, 'the question goes to the tracker app named in the settings, nowhere else');
+  assert.equal(init.method, 'POST');
+  assert.deepEqual(JSON.parse(init.body), { pass: GOOD });
+  assert.equal(init.redirect, 'error', 'a redirect is not an answer');
+  assert.ok(!url.includes(GOOD), 'the pass is not put in the address');
 
-  const clerk = await checkAccess(req(token('clerk1')), opts);
-  assert.deepEqual([clerk.ok, clerk.status, clerk.error], [false, 403, 'forbidden']);
-  assert.equal((await checkAccess(req(token('friend1')), opts)).ok, true);
-  const stranger = await checkAccess(req(token('nobody9')), opts);
-  assert.equal(stranger.status, 403, 'a valid sign-in with no access record gets nothing');
+  await checkAccess(req(GOOD), opts);
+  assert.equal(app.calls.length, 1, 'a confirmed pass is remembered for a few minutes');
+
+  const other = await checkAccess(req(OTHER), opts);
+  assert.deepEqual([other.ok, other.status, other.error], [false, 401, 'signed_out'], 'a pass the tracker app did not make');
+  assert.equal(app.calls.length, 2);
+  await checkAccess(req(OTHER), opts);
+  assert.equal(app.calls.length, 2, 'a refusal is remembered briefly too');
 });
 
-test('access: a token the database refuses, a database that is down, and broken settings', async () => {
+test('access: a pass is never trusted past its own end', async () => {
   clearAccessCache();
-  const refused = await checkAccess(req(token('owner1')), { env: ENV, fetchImpl: database({}, { status: 401 }).fetchImpl, now: NOW });
-  assert.deepEqual([refused.status, refused.error], [401, 'signed_out']);
+  const ends = NOW + 2 * 60_000;
+  const app = tracker({ [GOOD]: ends });
+  assert.equal((await checkAccess(req(GOOD), { env: ENV, fetchImpl: app.fetchImpl, now: NOW })).ok, true);
+  assert.equal((await checkAccess(req(GOOD), { env: ENV, fetchImpl: app.fetchImpl, now: ends - 1 })).ok, true);
+  assert.equal(app.calls.length, 1, 'still remembered just before the end');
+  // After its end the pass is asked about again, and the tracker app (whose clock decides) says no.
+  const late = await checkAccess(req(GOOD), { env: ENV, fetchImpl: tracker({}).fetchImpl, now: ends + 1 });
+  assert.deepEqual([late.ok, late.status], [false, 401]);
+
+  // An answer that says yes but gives no end, or an end already past, is not a yes.
+  for (const body of ['{"ok":true}', `{"ok":true,"exp":${NOW - 1}}`, '{"ok":"true","exp":9999999999999}', 'true', '<html>ok</html>']) {
+    clearAccessCache();
+    const odd = await checkAccess(req(GOOD), { env: ENV, fetchImpl: tracker({}, { status: 200, body }).fetchImpl, now: NOW });
+    assert.deepEqual([odd.ok, odd.status], [false, 401], `answer ${body}`);
+  }
+});
+
+test('access: a tracker app that is down, missing the check, or misnamed is never read as a yes', async () => {
+  for (const status of [500, 502, 503, 429, 404, 405]) {
+    clearAccessCache();
+    const app = tracker({ [GOOD]: NOW + 60_000 }, { status });
+    const r = await checkAccess(req(GOOD), { env: ENV, fetchImpl: app.fetchImpl, now: NOW });
+    assert.deepEqual([r.ok, r.status, r.error], [false, 503, 'unavailable'], `status ${status}`);
+    const again = await checkAccess(req(GOOD), { env: ENV, fetchImpl: tracker({ [GOOD]: NOW + 60_000 }).fetchImpl, now: NOW });
+    assert.equal(again.ok, true, 'and it is not remembered: the next request asks again');
+  }
   clearAccessCache();
-  const down = await checkAccess(req(token('owner1')), { env: ENV, fetchImpl: database({}, { status: 503 }).fetchImpl, now: NOW });
-  assert.deepEqual([down.status, down.error], [503, 'unavailable']);
-  const thrown = await checkAccess(req(token('owner2')), { env: ENV, fetchImpl: async () => { throw new Error('network'); }, now: NOW });
-  assert.equal(thrown.status, 503);
-  const broken = await checkAccess(req(token('owner1')), { env: { TRACKER_ORIGIN: ENV.TRACKER_ORIGIN }, fetchImpl: database({ owner1: { role: 'owner' } }).fetchImpl, now: NOW });
-  assert.deepEqual([broken.ok, broken.status, broken.error], [false, 503, 'misconfigured'], 'half-configured settings never fall back to open');
+  const thrown = await checkAccess(req(GOOD), { env: ENV, fetchImpl: async () => { throw new Error('network'); }, now: NOW });
+  assert.deepEqual([thrown.status, thrown.error], [503, 'unavailable']);
+  const broken = await checkAccess(req(GOOD), { env: { TRACKER_ORIGIN: 'tracker.netlify.app' }, fetchImpl: tracker({ [GOOD]: NOW + 60_000 }).fetchImpl, now: NOW });
+  assert.deepEqual([broken.ok, broken.status, broken.error], [false, 503, 'misconfigured'], 'a malformed setting never falls back to open');
 });

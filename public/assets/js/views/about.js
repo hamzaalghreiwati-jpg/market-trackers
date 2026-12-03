@@ -90,7 +90,7 @@ export async function render() {
 
       h('h2', null, 'Who can see this site'),
       h('p', null, site.access === 'private'
-        ? 'This site is private. Live data is served only to people signed in to the owner\'s tracker app who have been given access to this section; the server checks each sign-in before it answers.'
+        ? 'This site is private. Live data is served only from inside its owner\'s tracker app, to the people that app lets in; the server checks every visit with that app before it answers.'
         : 'This copy of the site is open to anyone who has its address. It can be made private by connecting it to an app with logins; the README explains how.'),
 
       h('h2', null, 'Sectors and share counts'),

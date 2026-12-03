@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { openStores } from '../src/lib/store.mjs';
 import { settings } from '../src/lib/config.mjs';
 import { createPriceProvider, getPrice } from '../src/prices/service.mjs';
-import { accessConfig, checkAccess } from '../src/lib/access.mjs';
+import { accessAnswer, checkAccess } from '../src/lib/access.mjs';
 import { loadDotEnv } from './env.mjs';
 
 loadDotEnv();
@@ -32,15 +32,8 @@ const TYPES = {
   '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.png': 'image/png',
 };
-// Private mode can be tried locally: set TRACKER_ROLES_URL and TRACKER_ORIGIN, and pass
-// --tracker-stub=<file.json> ({ "<user id>": { "role": "owner" } }) to stand in for the tracker's access records.
-const accessOptions = flags['tracker-stub'] ? {
-  fetchImpl: async (url) => {
-    const uid = decodeURIComponent(new URL(url).pathname.split('/').pop().replace(/\.json$/, ''));
-    const roles = JSON.parse(await readFile(flags['tracker-stub'], 'utf8'));
-    return new Response(JSON.stringify(roles[uid] ?? null), { status: 200, headers: { 'content-type': 'application/json' } });
-  },
-} : {};
+// Private mode can be tried locally: set TRACKER_ORIGIN to http://localhost:<port> and run a stand-in
+// app there that frames this site and answers the pass check (README, "Private mode").
 
 const KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)*\.json$/;
 const SECURITY = {
@@ -79,11 +72,8 @@ const server = createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) {
       if (!apiOn) return send(res, 404, 'Not found', { 'content-type': TYPES['.txt'] });
 
-      if (url.pathname === '/api/access') {
-        const cfg = accessConfig();
-        return sendJson(res, 200, cfg.mode === 'tracker' ? { mode: 'private', parent: cfg.origin } : cfg.mode === 'closed' ? { mode: 'private', parent: null, problem: 'Private mode is not set up correctly.' } : { mode: 'open', parent: null });
-      }
-      const access = await checkAccess(new Request(url, { headers: { authorization: req.headers.authorization ?? '' } }), accessOptions);
+      if (url.pathname === '/api/access') return sendJson(res, 200, accessAnswer(url.searchParams.get('from')));
+      const access = await checkAccess(new Request(url, { headers: { authorization: req.headers.authorization ?? '' } }));
       if (!access.ok) return sendJson(res, access.status, { error: access.error, message: access.message });
 
       if (url.pathname.startsWith('/api/data/')) {
