@@ -49,10 +49,13 @@
   schedule = "*/15 13-21 * * 1-5"
 
 # ---------- response headers ----------
+# frame-ancestors lets another Netlify site show this one in a frame. That is how
+# the owner's tracker app embeds it in private mode; the data itself is only
+# served to a sign-in the server has checked (src/lib/access.mjs).
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'self' https://*.netlify.app"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
     Permissions-Policy = "geolocation=(), camera=(), microphone=()"

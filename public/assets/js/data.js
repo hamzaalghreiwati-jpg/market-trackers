@@ -5,6 +5,8 @@
 // provider directly. Where that API is missing, or no refresh has run yet, the
 // bundled sample files are used instead and the whole site is marked as sample.
 
+import { embed, connectParent, requestToken } from './embed.js';
+
 const API = '/api/data/';
 const SAMPLE = 'sample-data/';
 const JOBS = ['13f', 'form4', 'congress', 'prices', 'enrich'];
@@ -13,10 +15,12 @@ const JOBS = ['13f', 'form4', 'congress', 'prices', 'enrich'];
 const MAX_AGE_HOURS = { '13f': 9 * 24, form4: 4 * 24, congress: 2 * 24, prices: 4 * 24, enrich: 4 * 24 };
 
 export const site = {
-  mode: 'sample', // 'live' | 'sample'
+  mode: 'sample', // 'live' | 'sample' | 'locked'
   reason: 'static', // why sample data is shown: 'static' | 'empty' | 'forced'
   statuses: {},
   sampleAt: null,
+  access: 'open', // 'open' | 'private'
+  locked: null, // when mode is 'locked': { error, message, parent }
 };
 
 export class LoadError extends Error {
@@ -30,12 +34,20 @@ export class LoadError extends Error {
 const cache = new Map();
 let ready = null;
 
-async function fetchJson(url, { timeoutMs = 15_000, api = false } = {}) {
+async function fetchJson(url, { timeoutMs = 15_000, api = false, retried = false } = {}) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: ctl.signal, headers: { accept: 'application/json' } });
+    const headers = { accept: 'application/json' };
+    // In private mode the visitor's sign-in, handed over by the tracker app, goes with every API request.
+    if (api && embed.token) headers.authorization = `Bearer ${embed.token}`;
+    const res = await fetch(url, { signal: ctl.signal, headers });
     const alive = res.headers.get('x-paper-trail') === 'api';
+    if (api && alive && res.status === 401 && embed.parent && !retried) {
+      // The sign-in lasts an hour: ask for a fresh one and try once more.
+      clearTimeout(timer);
+      if (await requestToken()) return fetchJson(url, { timeoutMs, api, retried: true });
+    }
     // A static host answers /api/... with its own 404 page (or the app shell): not our API.
     if (api && !alive) return { alive: false, status: res.status, data: null };
     const data = await res.json().catch(() => null);
@@ -59,7 +71,24 @@ export function init() {
     } else if (staticCopy) {
       site.reason = 'static';
     } else {
-      const first = await fetchJson(`${API}status/13f.json`, { api: true, timeoutMs: 6000 });
+      // Is there an API at all, and is the site open or private?
+      const access = await fetchJson('/api/access', { api: true, timeoutMs: 6000 });
+      if (access.alive && access.data?.mode === 'private') {
+        site.access = 'private';
+        const parent = access.data.parent ?? null;
+        if (connectParent(parent)) await requestToken();
+        if (!embed.token) {
+          site.mode = 'locked';
+          site.locked = { error: access.data.problem ? 'misconfigured' : 'signed_out', message: access.data.problem ?? null, parent };
+          return site;
+        }
+      }
+      const first = access.alive ? await fetchJson(`${API}status/13f.json`, { api: true, timeoutMs: 6000 }) : { alive: false };
+      if (first.alive && (first.status === 401 || first.status === 403 || first.status === 503) && site.access === 'private') {
+        site.mode = 'locked';
+        site.locked = { error: first.data?.error ?? 'signed_out', message: first.data?.message ?? null, parent: embed.parent };
+        return site;
+      }
       if (first.alive) {
         const rest = await Promise.all(JOBS.slice(1).map((j) => fetchJson(`${API}status/${j}.json`, { api: true, timeoutMs: 6000 })));
         [first, ...rest].forEach((r, i) => { if (r.status === 200 && r.data) site.statuses[JOBS[i]] = r.data; });
@@ -88,6 +117,7 @@ export function init() {
  */
 export async function load(key) {
   await init();
+  if (site.mode === 'locked') return null;
   if (!cache.has(key)) {
     cache.set(key, (async () => {
       const live = site.mode === 'live';
@@ -112,6 +142,7 @@ export function loadAll(keys) {
  */
 export async function loadPrice(ticker) {
   await init();
+  if (site.mode === 'locked') return { ok: false, reason: 'error', message: null };
   const t = String(ticker).toUpperCase();
   const key = `price:${t}`;
   if (!cache.has(key)) {

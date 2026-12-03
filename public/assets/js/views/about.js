@@ -88,6 +88,11 @@ export async function render() {
       h('h2', null, 'Prices'),
       h('p', null, 'Prices come from the connected market-data provider and are requested by the site\'s server, never by your browser. Every price is shown with the time it refers to, and may be delayed. Free data plans are usually licensed for personal use only, which is one reason this site is meant to be kept private.'),
 
+      h('h2', null, 'Who can see this site'),
+      h('p', null, site.access === 'private'
+        ? 'This site is private. Live data is served only to people signed in to the owner\'s tracker app who have been given access to this section; the server checks each sign-in before it answers.'
+        : 'This copy of the site is open to anyone who has its address. It can be made private by connecting it to an app with logins; the README explains how.'),
+
       h('h2', null, 'Sectors and share counts'),
       h('p', null, 'Sectors are derived from each company\'s SIC industry code on EDGAR and are coarser than index-provider sectors. The share of a company held by tracked investors uses the share count on the cover of its latest annual or quarterly report, and is left blank where EDGAR has no single company-wide figure (for example, companies with several share classes).'),
 

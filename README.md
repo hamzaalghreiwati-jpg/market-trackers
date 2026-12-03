@@ -11,6 +11,7 @@ filings; it makes no recommendations and no predictions.
 - [What is in it](#what-is-in-it)
 - [Look at it first (sample data, no keys)](#look-at-it-first-sample-data-no-keys)
 - [Put it on Netlify](#put-it-on-netlify)
+- [Private mode](#private-mode)
 - [Keep it up to date: the tracker](#keep-it-up-to-date-the-tracker)
 - [Refresh schedule](#refresh-schedule)
 - [Add or remove managers](#add-or-remove-managers)
@@ -68,11 +69,17 @@ are the real default list, but their sample portfolios are invented.
    Keys stay on the server. Nothing in `public/` contains a key or calls a data
    provider; the page only talks to `/api/*` on its own address.
 
-3. **Keep the project private.** Set the project's visibility to private in
-   Netlify (or put it behind a password). The free price-data plans are
-   licensed for personal use, not for showing prices to the public, and federal
-   law restricts commercial use of congressional disclosure reports (see
-   [Data sources and their terms](#data-sources-and-their-terms)).
+3. **Make it private.** The free price-data plans are licensed for personal
+   use, not for showing prices to the public, and federal law restricts
+   commercial use of congressional disclosure reports (see
+   [Data sources and their terms](#data-sources-and-their-terms)). Two ways:
+
+   - *Inside another app of yours* (recommended if you have one with logins):
+     set `TRACKER_ROLES_URL` and `TRACKER_ORIGIN` as described under
+     [Private mode](#private-mode). Live data is then served only to people
+     signed in to that app who have been given access.
+   - *On its own*: use Netlify's own access controls for the project. Do not
+     combine this with the first way; a frame cannot log in to Netlify.
 
 4. **Load the data for the first time.** A first load reads about 30 days of
    Form 4 filings (roughly 25,000 requests, an hour and a half at the polite
@@ -89,6 +96,42 @@ are the real default list, but their sample portfolios are invented.
 5. **Check it.** Open *About the data* on the site. The refresh status table
    shows, for every job, when it last completed and whether it is failing.
    The sample banner disappears as soon as one job has run.
+
+## Private mode
+
+Paper Trail can live inside another app that already has logins, as one of its
+sections. That app (called the tracker app here) must use Firebase sign-in and
+keep one access record per person in its Realtime Database.
+
+Set two environment variables on the Paper Trail project in Netlify. They are
+addresses, not secrets, and nothing about the tracker app is stored in this
+repository:
+
+| Variable | Value |
+| --- | --- |
+| `TRACKER_ROLES_URL` | Where a person's access record is read: the database address followed by the path of the records, for example `https://<database>.firebasedatabase.app/roles` |
+| `TRACKER_ORIGIN` | The address of the tracker app, for example `https://<name>.netlify.app` |
+
+With both set:
+
+- `/api/data/*` and `/api/price` answer only requests that carry a valid
+  sign-in from the tracker app. The server reads that person's own access
+  record from the tracker's database, as that person; Google's database refuses
+  forged or expired sign-ins. Access is given to the owner, to anyone whose
+  record has `stockMarket: true`, and to admins unless theirs says `false`.
+  Responses are never kept in a shared cache.
+- Opened directly, the site shows a short "this site is private" page with a
+  link to the tracker app. No live data and no sample data.
+- The tracker app shows the site in a frame at `/?embed=1&theme=light|dark` and
+  talks to it with four messages, each checked against the other side's
+  address: the page asks `pt-token-request` and reports `pt-route`; the app
+  answers `pt-token` and may send `pt-go` and `pt-theme`.
+- If only one of the two variables is set, or one is malformed, the site serves
+  nothing rather than everything.
+
+To try it on one machine: `npm run dev -- --tracker-stub=roles.json` with the
+two variables set (`TRACKER_ORIGIN` may be `http://localhost:<port>`), where
+`roles.json` stands in for the access records.
 
 ## Keep it up to date: the tracker
 

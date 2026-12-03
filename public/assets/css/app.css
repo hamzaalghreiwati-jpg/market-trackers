@@ -201,6 +201,13 @@ button, input, select { font: inherit; color: inherit; }
 .banner strong { font-weight: 700; }
 .banner a { color: inherit; }
 
+/* Inside the tracker app, its own menu and theme switch take over; search stays. */
+.embed .brand, .embed .nav, .embed #theme-toggle { display: none; }
+.embed .site-head .wrap { padding-top: 8px; padding-bottom: 8px; }
+.embed .head-tools { margin-left: 0; }
+.embed body { background: var(--bg); }
+.locked .nav, .locked .head-tools { display: none; }
+
 main { padding: 28px 0 56px; min-height: 60vh; }
 main:focus { outline: none; }
 .page-head { display: grid; gap: 6px; margin-bottom: 22px; }
