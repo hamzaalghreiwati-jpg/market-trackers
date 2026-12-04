@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-53FSPN06Y3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-53FSPN06Y3');
+</script>
+
+<title>Real Time Insider Data - DATAROMA - Investing</title>
+<meta charset="utf-8">
+<meta name="Description" content="Track real time insider trade and transaction information" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/m/ins/m1.css" type="text/css" />
+<link rel="stylesheet" href="/m/ins/top_menu.css" type="text/css" />
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5474305909373653"
+     crossorigin="anonymous"></script><link rel="stylesheet" href="ins_v1.css" type="text/css" />
+</head>
+<body>
+<div id="mb"><div id="logo" unselectable="on">
+DATAROMA
+<div id="l2"></div>
+</div>
+<div id="hlp_blk">
+<table><tr>
+<td> <a href="/m/home.php">Dataroma Value Investing</a></td>
+</tr></table>
+</div><link rel="stylesheet" href="/m/inc/f_pagination.css" type="text/css" /><noscript>
+<br/>
+Viewing this page requires JavaScript to be enabled
+<br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
+</noscript>
+<div id="main" style="display:none">
+<script>
+document.getElementById("main").style.display = "block";
+</script><div id="p1">Real Time Insider Transaction Data</div>
+
+<div id="reset"><a href="/m/ins/ins.php">Reset</a></div><form id="crit" name="crit" action="/m/ins/ins.php" method="GET" onsubmit="document.getElementById('sym').value = document.getElementById('sym').value.toUpperCase(); return true;" >
+<fieldset class="">
+<legend>Selection Criteria</legend>
+<div id="c1">
+Timeframe : 
+<label><input type="radio" name="t"  value="d"  />Day&nbsp</label>
+<label><input type="radio" name="t"  value="w" checked="checked" />Week&nbsp</label>
+<label><input type="radio" name="t"  value="m"  />Month</label>
+<label><input type="radio" name="t"  value="q"  />3 Months</label>
+<label><input type="radio" name="t"  value="h"  />6 Months</label>
+<label><input type="radio" name="t"  value="y"  />1 Year</label>
+<label><input type="radio" name="t"  value="y2"  />2 Years</label>
+</div>
+<div id="c2">
+<label><input type="checkbox" name="po" id="po" value="1"  /> Purchases only</label>
+<label><input type="checkbox" name="so" id="so" value="1"  /> Sales only</label><br/>
+</div>
+<div id="c3">
+<label><input type="checkbox" name="tp" id="tp" value="1"  /> 10% or greater ownership only</label>
+<label><input type="checkbox" name="s" id="s" value="p"  /> Preferred Stock only</label><br/>
+</div>
+<div id="c4">
+Minimum transaction amount: $ <input type="text" name="am" id="am" size="12" maxlength="12" value="0"/><br/>
+</div>
+<div id="c5">
+Symbol watch list: <span class="gr">(max. 15)</span><br/>
+<input type="text" name="sym" id="sym" size="100" maxlength="100" value=""/>
+<input id="butt" type="submit" value="Go"/>
+</div>
+<input type="hidden" name="o" value="fd" />
+<input type="hidden" name="d" value="d" />
+</fieldset>
+</form><table id="sum">
+<thead>
+<tr>
+<td class="first">Total</td>
+<td>Transactions</td>
+<td>Amount</td>
+</tr>
+</thead><tr class="Buys">
+<td>Buys</td>
+<td>664</td>
+<td>$4,161,909,289</td>
+</tr>
+<tr class="Sells">
+<td>Sells</td>
+<td>2023</td>
+<td>$3,377,159,943</td>
+</tr></table><table id="grid">
+<thead><tr>
+<td class="f_date" title="Filing Date & time (ET)"><div>Filing<a class="up " href="/m/ins/ins.php?t=w&am=0&sym=&po=&so=&tp=&rid=&o=fd&d=a">&#9650</a><a class="down sel" href="/m/ins/ins.php?t=w&am=0&sym=&po=&so=&tp=&rid=&o=fd&d=d">&#9660</a></div></td>
+<td class="iss_sym"><div>Symbol<a class="up " href="/m/ins/ins.php?t=w&am=0&sym=&po=&so=&tp=&rid=&o=is&d=a">&#9650</a><a class="down " href="/m/ins/ins.php?t=w&am=0&sym=&po=&so=&tp=&rid=&o=is&d=d">&#9660</a></div></td>
+<td class="iss_name">Security</td>
+<td class="rep_name">Reporting Name</td>
+<td class="rel">Relationship</td>
+<td class="t_date" title="Transaction date"><div>Trans. Date<a class="up " href="/m/ins/ins.php?t=w&am=0&sym=&po=&so=&tp=&rid=&o=td&d=a">&#9650</a><a class="down " href="/m/ins/ins.php?t=w&am=0&sym=&po=&so=&tp=&rid=&o=td&d=d">&#9660</a></div></td>
+<td class="tran_code">Purchase/Sale</td>
+<td class="sh">Shares</td>
+<td class="pr" title="Average price per share">Price $</td>
+<td class="amt" title="Total transaction amount"><div>Amount $<a class="up " href="/m/ins/ins.php?t=w&am=0&sym=&po=&so=&tp=&rid=&o=a&d=a">&#9650</a><a class="down " href="/m/ins/ins.php?t=w&am=0&sym=&po=&so=&tp=&rid=&o=a&d=d">&#9660</a></div></td>
+<td class="dir_ind" title="Direct/Indirect">D/I</td>
+</tr></thead><tbody><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1530766/000149315226055316/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=STEX&po=&so=&tp=">STEX</a></td>
+<td class="iss_name">Streamex Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2071989">WILLIAMS MITCHELL YOUNG</a></td>
+<td class="rel">Chief Investment Officer</td>
+<td class="t_date">29 Nov 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">76,048</td>
+<td class="pr">0.2311</td>
+<td class="amt">17,575</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2108300/000210830026000002/xslF345X03/wk-form4_1796352482.xml">03 Dec 2026 <span class="f_t">21:48</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=LFTO&po=&so=&tp=">LFTO</a></td>
+<td class="iss_name">Liftoff Mobile Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2108300">TUTUNDJIAN ANDRE G.</a></td>
+<td class="rel">Chief Operating Officer</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,191</td>
+<td class="pr">26.0509</td>
+<td class="amt">57,078</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2108300/000210830026000002/xslF345X03/wk-form4_1796352482.xml">03 Dec 2026 <span class="f_t">21:48</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=LFTO&po=&so=&tp=">LFTO</a></td>
+<td class="iss_name">Liftoff Mobile Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2108300">TUTUNDJIAN ANDRE G.</a></td>
+<td class="rel">Chief Operating Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">4,366</td>
+<td class="pr">23.1086</td>
+<td class="amt">100,892</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2108300/000210830026000002/xslF345X03/wk-form4_1796352482.xml">03 Dec 2026 <span class="f_t">21:48</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=LFTO&po=&so=&tp=">LFTO</a></td>
+<td class="iss_name">Liftoff Mobile Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2108300">TUTUNDJIAN ANDRE G.</a></td>
+<td class="rel">Chief Operating Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,720</td>
+<td class="pr">23.1085</td>
+<td class="amt">39,747</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1921865/000147793226007397/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">21:45</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ASPI&po=&so=&tp=">ASPI</a></td>
+<td class="iss_name">ASP Isotopes Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1744816">MANN PAUL ELLIOT</a></td>
+<td class="rel">Chairman and CEO</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">83,758</td>
+<td class="pr">2.325</td>
+<td class="amt">194,737</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1921865/000147793226007397/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">21:45</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ASPI&po=&so=&tp=">ASPI</a></td>
+<td class="iss_name">ASP Isotopes Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1744816">MANN PAUL ELLIOT</a></td>
+<td class="rel">Chairman and CEO</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">83,758</td>
+<td class="pr">2.134</td>
+<td class="amt">178,740</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1921865/000147793226007397/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">21:45</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ASPI&po=&so=&tp=">ASPI</a></td>
+<td class="iss_name">ASP Isotopes Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1744816">MANN PAUL ELLIOT</a></td>
+<td class="rel">Chairman and CEO</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">83,759</td>
+<td class="pr">1.661</td>
+<td class="amt">139,124</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1758363/000163628226000135/xslF345X03/wk-form4_1796351573.xml">03 Dec 2026 <span class="f_t">21:32</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1758363">TURTLE CAMERON</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">300</td>
+<td class="pr">105.61</td>
+<td class="amt">31,683</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1758363/000163628226000135/xslF345X03/wk-form4_1796351573.xml">03 Dec 2026 <span class="f_t">21:32</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1758363">TURTLE CAMERON</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">16,021</td>
+<td class="pr">104.8</td>
+<td class="amt">1,679,001</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1758363/000163628226000135/xslF345X03/wk-form4_1796351573.xml">03 Dec 2026 <span class="f_t">21:32</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1758363">TURTLE CAMERON</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">9,879</td>
+<td class="pr">104.13</td>
+<td class="amt">1,028,700</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1758363/000163628226000135/xslF345X03/wk-form4_1796351573.xml">03 Dec 2026 <span class="f_t">21:32</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1758363">TURTLE CAMERON</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,200</td>
+<td class="pr">102.65</td>
+<td class="amt">225,830</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1758363/000163628226000135/xslF345X03/wk-form4_1796351573.xml">03 Dec 2026 <span class="f_t">21:32</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1758363">TURTLE CAMERON</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,600</td>
+<td class="pr">101.68</td>
+<td class="amt">162,688</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1853327/000163628226000134/xslF345X03/wk-form4_1796351534.xml">03 Dec 2026 <span class="f_t">21:32</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1853327">BURROWS SCOTT L</a></td>
+<td class="rel">Chief Financial Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">600</td>
+<td class="pr">105.31</td>
+<td class="amt">63,186</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1853327/000163628226000134/xslF345X03/wk-form4_1796351534.xml">03 Dec 2026 <span class="f_t">21:32</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1853327">BURROWS SCOTT L</a></td>
+<td class="rel">Chief Financial Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">12,000</td>
+<td class="pr">104.54</td>
+<td class="amt">1,254,480</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1853327/000163628226000134/xslF345X03/wk-form4_1796351534.xml">03 Dec 2026 <span class="f_t">21:32</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1853327">BURROWS SCOTT L</a></td>
+<td class="rel">Chief Financial Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">900</td>
+<td class="pr">103.38</td>
+<td class="amt">93,042</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1853327/000163628226000134/xslF345X03/wk-form4_1796351534.xml">03 Dec 2026 <span class="f_t">21:32</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1853327">BURROWS SCOTT L</a></td>
+<td class="rel">Chief Financial Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,500</td>
+<td class="pr">102.17</td>
+<td class="amt">153,255</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1636282/000163628226000133/xslF345X03/wk-form4_1796351482.xml">03 Dec 2026 <span class="f_t">21:31</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794898">KING-JONES HEIDY</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">200</td>
+<td class="pr">105.7</td>
+<td class="amt">21,140</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1636282/000163628226000133/xslF345X03/wk-form4_1796351482.xml">03 Dec 2026 <span class="f_t">21:31</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794898">KING-JONES HEIDY</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">8,100</td>
+<td class="pr">104.87</td>
+<td class="amt">849,447</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1636282/000163628226000133/xslF345X03/wk-form4_1796351482.xml">03 Dec 2026 <span class="f_t">21:31</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794898">KING-JONES HEIDY</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">7,968</td>
+<td class="pr">104.24</td>
+<td class="amt">830,584</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1636282/000163628226000133/xslF345X03/wk-form4_1796351482.xml">03 Dec 2026 <span class="f_t">21:31</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794898">KING-JONES HEIDY</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,200</td>
+<td class="pr">102.68</td>
+<td class="amt">123,216</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1636282/000163628226000133/xslF345X03/wk-form4_1796351482.xml">03 Dec 2026 <span class="f_t">21:31</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SYRE&po=&so=&tp=">SYRE</a></td>
+<td class="iss_name">Spyre Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794898">KING-JONES HEIDY</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,200</td>
+<td class="pr">101.78</td>
+<td class="amt">122,136</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2057455/000119312526487552/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:30</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=FLD&po=&so=&tp=">FLD</a></td>
+<td class="iss_name">Fold Holdings Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2057455">REEVES WILLIAM BRIAN POPPIC</a></td>
+<td class="rel">Chief Executive Officer, 10%</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">4,905</td>
+<td class="pr">0.374</td>
+<td class="amt">1,834</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2057497/000119312526487551/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:30</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=FLD&po=&so=&tp=">FLD</a></td>
+<td class="iss_name">Fold Holdings Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2057497">DICKMAN THOMAS J</a></td>
+<td class="rel">Chief Technology Officer</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">6</td>
+<td class="pr">0.374</td>
+<td class="amt">2</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2057456/000119312526487550/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:30</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=FLD&po=&so=&tp=">FLD</a></td>
+<td class="iss_name">Fold Holdings Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2057456">REPASS WOLFE</a></td>
+<td class="rel">Chief Financial Officer</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,242</td>
+<td class="pr">0.374</td>
+<td class="amt">465</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1633639/000119312526487548/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:28</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=XENE&po=&so=&tp=">XENE</a></td>
+<td class="iss_name">Xenon Pharmaceuticals Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1633639">CLINE DARREN S</a></td>
+<td class="rel">Chief Commercial Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">785</td>
+<td class="pr">41.37</td>
+<td class="amt">32,475</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1880129/000119312526487547/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:28</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=XENE&po=&so=&tp=">XENE</a></td>
+<td class="iss_name">Xenon Pharmaceuticals Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1880129">KENNEY CHRISTOPHER JOHN</a></td>
+<td class="rel">Chief Medical Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">5,295</td>
+<td class="pr">41.37</td>
+<td class="amt">219,054</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1692506/000119312526487546/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:28</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=XENE&po=&so=&tp=">XENE</a></td>
+<td class="iss_name">Xenon Pharmaceuticals Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1692506">DIFABIO ANDREA</a></td>
+<td class="rel">Chief Legal Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">5,170</td>
+<td class="pr">41.37</td>
+<td class="amt">213,883</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1794567/000179456726000017/xslF345X03/wk-form4_1796350857.xml">03 Dec 2026 <span class="f_t">21:21</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ACEL&po=&so=&tp=">ACEL</a></td>
+<td class="iss_name">Accel Entertainment Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794567">PHELAN MARK T.</a></td>
+<td class="rel">President and CEO</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">25,000</td>
+<td class="pr">13.59</td>
+<td class="amt">339,750</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1698991/000179415626000036/xslF345X03/wk-form4_1796350852.xml">03 Dec 2026 <span class="f_t">21:20</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ACEL&po=&so=&tp=">ACEL</a></td>
+<td class="iss_name">Accel Entertainment Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794156">RUBENSTEIN ANDREW H.</a></td>
+<td class="rel">Director , 10%</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">12,940</td>
+<td class="pr">13.246</td>
+<td class="amt">171,403</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1698991/000179415626000036/xslF345X03/wk-form4_1796350852.xml">03 Dec 2026 <span class="f_t">21:20</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ACEL&po=&so=&tp=">ACEL</a></td>
+<td class="iss_name">Accel Entertainment Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794156">RUBENSTEIN ANDREW H.</a></td>
+<td class="rel">Director , 10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">32,060</td>
+<td class="pr">13.3865</td>
+<td class="amt">429,171</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1791942/000121390026126614/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:20</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=JBS&po=&so=&tp=">JBS</a></td>
+<td class="iss_name">JBS N.V. <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1479450">BATISTA WESLEY MENDONCA</a></td>
+<td class="rel">Director </td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code green">Purchase <span></span></td>
+<td class="sh">384,300</td>
+<td class="pr">12.35</td>
+<td class="amt">4,746,105</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1810019/000181001926000124/xslF345X03/wk-form4_1796350795.xml">03 Dec 2026 <span class="f_t">21:19</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=RXT&po=&so=&tp=">RXT</a></td>
+<td class="iss_name">Rackspace Technology Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1684713">KANDIAH GAJAKARNAN VIBUSHANAN</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">8,386</td>
+<td class="pr">1.9</td>
+<td class="amt">15,933</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2141763/000119312526487536/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:19</span></a></td>
+<td class="iss_sym"><a href=""></a></td>
+<td class="iss_name">Core University Living Real Estate Income Trust <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2141763">LIFSHIN MARC CHANIN</a></td>
+<td class="rel">Director , 10%</td>
+<td class="t_date">01 Oct 2026</td>
+<td class="tran_code red">Sale <span>A</span></td>
+<td class="sh">496,322</td>
+<td class="pr">9.87</td>
+<td class="amt">4,898,698</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1892103/000181001926000123/xslF345X03/wk-form4_1796350787.xml">03 Dec 2026 <span class="f_t">21:19</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=RXT&po=&so=&tp=">RXT</a></td>
+<td class="iss_name">Rackspace Technology Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1892103">MARINO MARK A.</a></td>
+<td class="rel">Chief Financial Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">52,161</td>
+<td class="pr">1.9</td>
+<td class="amt">99,106</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1977413/000181001926000122/xslF345X03/wk-form4_1796350779.xml">03 Dec 2026 <span class="f_t">21:19</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=RXT&po=&so=&tp=">RXT</a></td>
+<td class="iss_name">Rackspace Technology Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1977413">TEAL-GUESS KELLIE</a></td>
+<td class="rel">Chief Human Resources Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">76,033</td>
+<td class="pr">1.9</td>
+<td class="amt">144,463</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1791942/000121390026126612/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:19</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=JBS&po=&so=&tp=">JBS</a></td>
+<td class="iss_name">JBS N.V. <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1479205">BATISTA JOESLEY MENDONCA</a></td>
+<td class="rel">Director </td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code green">Purchase <span></span></td>
+<td class="sh">384,300</td>
+<td class="pr">12.35</td>
+<td class="amt">4,746,105</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1827933/000119312526487530/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:17</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1767563">H&F CORPORATE INVESTORS VIII, LTD.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">42,801</td>
+<td class="pr">20.5</td>
+<td class="amt">877,420</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1827933/000119312526487530/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:17</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1767563">H&F CORPORATE INVESTORS VIII, LTD.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">174,284</td>
+<td class="pr">20.5</td>
+<td class="amt">3,572,822</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1827933/000119312526487530/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:17</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1767563">H&F CORPORATE INVESTORS VIII, LTD.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,208</td>
+<td class="pr">20.5</td>
+<td class="amt">45,264</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1827933/000119312526487530/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:17</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1767563">H&F CORPORATE INVESTORS VIII, LTD.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">13,129</td>
+<td class="pr">20.5</td>
+<td class="amt">269,144</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1827933/000119312526487530/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:17</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1767563">H&F CORPORATE INVESTORS VIII, LTD.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">42,449</td>
+<td class="pr">20.5</td>
+<td class="amt">870,204</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1827933/000119312526487530/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:17</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1767563">H&F CORPORATE INVESTORS VIII, LTD.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">224,626</td>
+<td class="pr">20.5</td>
+<td class="amt">4,604,833</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1827933/000119312526487530/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:17</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1767563">H&F CORPORATE INVESTORS VIII, LTD.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">500,503</td>
+<td class="pr">20.5</td>
+<td class="amt">10,260,312</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1835856/000182868926000021/xslF345X03/wk-form4_1796350534.xml">03 Dec 2026 <span class="f_t">21:15</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=BETR&po=&so=&tp=">BETR</a></td>
+<td class="iss_name">Better Home & Finance Holding Co <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1828689">ORN JONSSON SIGURGEIR</a></td>
+<td class="rel">Chief Technology Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,077</td>
+<td class="pr">12.1809</td>
+<td class="amt">25,300</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834610/000119312526487527/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:15</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834598">MUSIC INVESTMENTS, L.P.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">42,801</td>
+<td class="pr">20.5</td>
+<td class="amt">877,420</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834610/000119312526487527/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:15</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834598">MUSIC INVESTMENTS, L.P.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">174,284</td>
+<td class="pr">20.5</td>
+<td class="amt">3,572,822</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834610/000119312526487527/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:15</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834598">MUSIC INVESTMENTS, L.P.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,208</td>
+<td class="pr">20.5</td>
+<td class="amt">45,264</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834610/000119312526487527/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:15</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834598">MUSIC INVESTMENTS, L.P.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">13,129</td>
+<td class="pr">20.5</td>
+<td class="amt">269,144</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834610/000119312526487527/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:15</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834598">MUSIC INVESTMENTS, L.P.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">42,449</td>
+<td class="pr">20.5</td>
+<td class="amt">870,204</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834610/000119312526487527/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:15</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834598">MUSIC INVESTMENTS, L.P.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">224,626</td>
+<td class="pr">20.5</td>
+<td class="amt">4,604,833</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834610/000119312526487527/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:15</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CTEV&po=&so=&tp=">CTEV</a></td>
+<td class="iss_name">Claritev Corp <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834598">MUSIC INVESTMENTS, L.P.</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">500,503</td>
+<td class="pr">20.5</td>
+<td class="amt">10,260,312</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2140787/000119312526487524/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">21:13</span></a></td>
+<td class="iss_sym"><a href=""></a></td>
+<td class="iss_name">Core University Living Real Estate Income Trust <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2140787">CS RE HOLDINGS, LLC</a></td>
+<td class="rel">10%</td>
+<td class="t_date">01 Oct 2026</td>
+<td class="tran_code red">Sale <span>A</span></td>
+<td class="sh">496,322</td>
+<td class="pr">9.87</td>
+<td class="amt">4,898,698</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2108318/000185035126000003/xslF345X03/wk-form4_1796350008.xml">03 Dec 2026 <span class="f_t">21:06</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=LFTO&po=&so=&tp=">LFTO</a></td>
+<td class="iss_name">Liftoff Mobile Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2108318">BONDY JEREMY N.</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">29,794</td>
+<td class="pr">23.3997</td>
+<td class="amt">697,171</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1850351/000210831726000002/xslF345X03/wk-form4_1796349796.xml">03 Dec 2026 <span class="f_t">21:03</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=LFTO&po=&so=&tp=">LFTO</a></td>
+<td class="iss_name">Liftoff Mobile Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2108317">KUTRIEH TAREK A.</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">3,951</td>
+<td class="pr">26.5776</td>
+<td class="amt">105,008</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1850351/000210831726000002/xslF345X03/wk-form4_1796349796.xml">03 Dec 2026 <span class="f_t">21:03</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=LFTO&po=&so=&tp=">LFTO</a></td>
+<td class="iss_name">Liftoff Mobile Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2108317">KUTRIEH TAREK A.</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">15,805</td>
+<td class="pr">23.2628</td>
+<td class="amt">367,669</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1614749/000161474926000023/xslF345X03/wk-form4_1796349500.xml">03 Dec 2026 <span class="f_t">20:58</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=BETR&po=&so=&tp=">BETR</a></td>
+<td class="iss_name">Better Home & Finance Holding Co <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1614749">NICHOLAS J. CALAMARI</a></td>
+<td class="rel">Director </td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,330</td>
+<td class="pr">12.217</td>
+<td class="amt">28,466</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1698310/000119312526487504/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">20:46</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CORT&po=&so=&tp=">CORT</a></td>
+<td class="iss_name">CORCEPT THERAPEUTICS INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1698310">MADUCK SEAN</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">18,600</td>
+<td class="pr">68.4432</td>
+<td class="amt">1,273,044</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1698310/000119312526487504/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">20:46</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CORT&po=&so=&tp=">CORT</a></td>
+<td class="iss_name">CORCEPT THERAPEUTICS INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1698310">MADUCK SEAN</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">6,400</td>
+<td class="pr">67.5991</td>
+<td class="amt">432,634</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1879013/000119312526487503/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">20:46</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CORT&po=&so=&tp=">CORT</a></td>
+<td class="iss_name">CORCEPT THERAPEUTICS INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1879013">GUYER WILLIAM</a></td>
+<td class="rel">Chief Development Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">17,860</td>
+<td class="pr">68.6935</td>
+<td class="amt">1,226,866</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1879013/000119312526487503/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">20:46</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=CORT&po=&so=&tp=">CORT</a></td>
+<td class="iss_name">CORCEPT THERAPEUTICS INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1879013">GUYER WILLIAM</a></td>
+<td class="rel">Chief Development Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,140</td>
+<td class="pr">67.6506</td>
+<td class="amt">144,772</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1835856/000211135426000018/xslF345X03/wk-form4_1796347650.xml">03 Dec 2026 <span class="f_t">20:27</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=BETR&po=&so=&tp=">BETR</a></td>
+<td class="iss_name">Better Home & Finance Holding Co <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2111354">ADVANI LOVEEN</a></td>
+<td class="rel">Chief Financial Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">436</td>
+<td class="pr">12.2923</td>
+<td class="amt">5,359</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1649404/000164940426000006/xslF345X03/wk-form4a_1796347556.xml">03 Dec 2026 <span class="f_t">20:25</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=SBH&po=&so=&tp=">SBH</a></td>
+<td class="iss_name">Sally Beauty Holdings Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1649404">SPINKS MARK GREGORY</a></td>
+<td class="rel">President Beauty Systems Group</td>
+<td class="t_date">18 Nov 2026</td>
+<td class="tran_code red">Sale <span>A</span></td>
+<td class="sh">129,350</td>
+<td class="pr">18.82</td>
+<td class="amt">2,434,367</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1989210/000198921026000034/xslF345X03/wk-form4_1796346957.xml">03 Dec 2026 <span class="f_t">20:15</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=BETR&po=&so=&tp=">BETR</a></td>
+<td class="iss_name">Better Home & Finance Holding Co <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1989210">TUFFIN PAULA</a></td>
+<td class="rel">General Counsel and CCO</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,020</td>
+<td class="pr">12.2355</td>
+<td class="amt">24,716</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2015062/000111080326000221/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">20:13</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ILMN&po=&so=&tp=">ILMN</a></td>
+<td class="iss_name">ILLUMINA Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2015062">LECKMAN PATRICIA</a></td>
+<td class="rel">SVP, Chief People Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,296</td>
+<td class="pr">215.22</td>
+<td class="amt">278,925</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1821978/000182197826000005/xslF345X03/wk-form4_1796346675.xml">03 Dec 2026 <span class="f_t">20:11</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=STEP&po=&so=&tp=">STEP</a></td>
+<td class="iss_name">StepStone Group Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1821978">KECK THOMAS</a></td>
+<td class="rel">Director </td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">55,891</td>
+<td class="pr">49.91</td>
+<td class="amt">2,789,520</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1808982/000119312526487472/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">20:07</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=MMS&po=&so=&tp=">MMS</a></td>
+<td class="iss_name">MAXIMUS Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1808982">LINK MICHELLE F.</a></td>
+<td class="rel">Chief of Human Resources</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,822</td>
+<td class="pr">60.49</td>
+<td class="amt">170,703</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1321655/000184024426000025/xslF345X03/wk-form4_1796346326.xml">03 Dec 2026 <span class="f_t">20:05</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=PLTR&po=&so=&tp=">PLTR</a></td>
+<td class="iss_name">Palantir Technologies Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1840244">STAT LAUREN ELAINA FRIEDMAN</a></td>
+<td class="rel">Director </td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,389</td>
+<td class="pr">180</td>
+<td class="amt">250,020</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1892704/000121390026126592/xslF345X03/marketforms-74489.xml">03 Dec 2026 <span class="f_t">20:04</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=FBDT&po=&so=&tp=">FBDT</a></td>
+<td class="iss_name">First Breach Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1243340">BASOLIS ELBERT G JR</a></td>
+<td class="rel">Director </td>
+<td class="t_date">30 Nov 2026</td>
+<td class="tran_code green">Purchase <span></span></td>
+<td class="sh">2,000,000</td>
+<td class="pr">1</td>
+<td class="amt">2,000,000</td>
+<td class="dir_ind">I</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1824159/000182415926000023/xslF345X03/wk-form4_1796346242.xml">03 Dec 2026 <span class="f_t">20:04</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=PLTR&po=&so=&tp=">PLTR</a></td>
+<td class="iss_name">Palantir Technologies Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1824159">SANKAR SHYAM</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">115,320</td>
+<td class="pr">175.0168</td>
+<td class="amt">20,182,937</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1998558/000155485526002464/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">20:00</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=NN&po=&so=&tp=">NN</a></td>
+<td class="iss_name">NEXTNAV Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1998558">SOROND MARIAM</a></td>
+<td class="rel">CEO, President and Director</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">69,853</td>
+<td class="pr">11.1883</td>
+<td class="amt">781,536</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2081969/000208196926000002/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">19:58</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=JACK&po=&so=&tp=">JACK</a></td>
+<td class="iss_name">JACK IN THE BOX INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2081969">INGRAM VAN</a></td>
+<td class="rel">SVP, CHF DEVELOPMENT OFFICER</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">220</td>
+<td class="pr">13.868</td>
+<td class="amt">3,051</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2081969/000208196926000002/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">19:58</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=JACK&po=&so=&tp=">JACK</a></td>
+<td class="iss_name">JACK IN THE BOX INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2081969">INGRAM VAN</a></td>
+<td class="rel">SVP, CHF DEVELOPMENT OFFICER</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">154</td>
+<td class="pr">13.8686</td>
+<td class="amt">2,136</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1893640/000119312526487464/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:55</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1893640">BARANOWSKI LYN</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">25,994</td>
+<td class="pr">34.2693</td>
+<td class="amt">890,796</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1893640/000119312526487464/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:55</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1893640">BARANOWSKI LYN</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">32,574</td>
+<td class="pr">33.2775</td>
+<td class="amt">1,083,981</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1893640/000119312526487464/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:55</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1893640">BARANOWSKI LYN</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">14,932</td>
+<td class="pr">32.6178</td>
+<td class="amt">487,049</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1893640/000119312526487464/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:55</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1893640">BARANOWSKI LYN</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">20,500</td>
+<td class="pr">32.3704</td>
+<td class="amt">663,593</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1893640/000119312526487464/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:55</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1893640">BARANOWSKI LYN</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">3,500</td>
+<td class="pr">31.2692</td>
+<td class="amt">109,442</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2127626/000119312526487461/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:53</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2127626">LAZARUS HOWARD</a></td>
+<td class="rel">Chief Medical Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">12,000</td>
+<td class="pr">32.3249</td>
+<td class="amt">387,899</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2127626/000119312526487461/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:53</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2127626">LAZARUS HOWARD</a></td>
+<td class="rel">Chief Medical Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,300</td>
+<td class="pr">31.2253</td>
+<td class="amt">40,593</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1794887/000179488726000005/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">19:52</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=JACK&po=&so=&tp=">JACK</a></td>
+<td class="iss_name">JACK IN THE BOX INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794887">SUPER SARAH L</a></td>
+<td class="rel">EVP, Chief Legal&Admin Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">675</td>
+<td class="pr">13.8674</td>
+<td class="amt">9,360</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1794887/000179488726000005/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">19:52</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=JACK&po=&so=&tp=">JACK</a></td>
+<td class="iss_name">JACK IN THE BOX INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1794887">SUPER SARAH L</a></td>
+<td class="rel">EVP, Chief Legal&Admin Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">472</td>
+<td class="pr">13.8708</td>
+<td class="amt">6,547</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2127594/000119312526487459/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:51</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2127594">RHODES MELISSA</a></td>
+<td class="rel">Chief Operating Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">12,000</td>
+<td class="pr">32.3303</td>
+<td class="amt">387,964</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2127594/000119312526487459/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:51</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=2127594">RHODES MELISSA</a></td>
+<td class="rel">Chief Operating Officer</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,300</td>
+<td class="pr">31.2384</td>
+<td class="amt">40,610</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1684532/000119312526487458/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:51</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=FLGT&po=&so=&tp=">FLGT</a></td>
+<td class="iss_name">Fulgent Genetics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1684532">GAO HANLIN</a></td>
+<td class="rel">Chief Scientific Officer</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,688</td>
+<td class="pr">24.6021</td>
+<td class="amt">41,528</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1819718/000119312526487453/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=FLGT&po=&so=&tp=">FLGT</a></td>
+<td class="iss_name">Fulgent Genetics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1819718">XIE JIAN</a></td>
+<td class="rel">President and COO</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,145</td>
+<td class="pr">24.6021</td>
+<td class="amt">52,772</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2012593/000119312526487452/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=RAPP&po=&so=&tp=">RAPP</a></td>
+<td class="iss_name">Rapport Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1722140">CEESAY ABRAHAM</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">304</td>
+<td class="pr">27.007</td>
+<td class="amt">8,210</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/2012593/000119312526487452/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=RAPP&po=&so=&tp=">RAPP</a></td>
+<td class="iss_name">Rapport Therapeutics Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1722140">CEESAY ABRAHAM</a></td>
+<td class="rel">Chief Executive Officer</td>
+<td class="t_date">02 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">2,992</td>
+<td class="pr">27.1011</td>
+<td class="amt">81,086</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834152/000119312526487451/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ABNB&po=&so=&tp=">ABNB</a></td>
+<td class="iss_name">Airbnb Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834152">CHESKY BRIAN</a></td>
+<td class="rel">CEO and Chairman, 10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">14,160</td>
+<td class="pr">185.1845</td>
+<td class="amt">2,622,213</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834152/000119312526487451/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ABNB&po=&so=&tp=">ABNB</a></td>
+<td class="iss_name">Airbnb Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834152">CHESKY BRIAN</a></td>
+<td class="rel">CEO and Chairman, 10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">82,683</td>
+<td class="pr">184.4144</td>
+<td class="amt">15,247,936</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834152/000119312526487451/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ABNB&po=&so=&tp=">ABNB</a></td>
+<td class="iss_name">Airbnb Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834152">CHESKY BRIAN</a></td>
+<td class="rel">CEO and Chairman, 10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">35,097</td>
+<td class="pr">183.6658</td>
+<td class="amt">6,446,119</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834152/000119312526487451/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ABNB&po=&so=&tp=">ABNB</a></td>
+<td class="iss_name">Airbnb Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834152">CHESKY BRIAN</a></td>
+<td class="rel">CEO and Chairman, 10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">10,174</td>
+<td class="pr">182.5947</td>
+<td class="amt">1,857,718</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834152/000119312526487451/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ABNB&po=&so=&tp=">ABNB</a></td>
+<td class="iss_name">Airbnb Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834152">CHESKY BRIAN</a></td>
+<td class="rel">CEO and Chairman, 10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">27,400</td>
+<td class="pr">181.5323</td>
+<td class="amt">4,973,985</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834152/000119312526487451/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ABNB&po=&so=&tp=">ABNB</a></td>
+<td class="iss_name">Airbnb Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834152">CHESKY BRIAN</a></td>
+<td class="rel">CEO and Chairman, 10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">32,147</td>
+<td class="pr">180.4478</td>
+<td class="amt">5,800,855</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834152/000119312526487451/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ABNB&po=&so=&tp=">ABNB</a></td>
+<td class="iss_name">Airbnb Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834152">CHESKY BRIAN</a></td>
+<td class="rel">CEO and Chairman, 10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">32,556</td>
+<td class="pr">179.5819</td>
+<td class="amt">5,846,468</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1834152/000119312526487451/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:50</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=ABNB&po=&so=&tp=">ABNB</a></td>
+<td class="iss_name">Airbnb Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1834152">CHESKY BRIAN</a></td>
+<td class="rel">CEO and Chairman, 10%</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">8,093</td>
+<td class="pr">178.8256</td>
+<td class="amt">1,447,236</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1640742/000119312526487446/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:48</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1640742">CARLSON DOUGLAS R</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">13,375</td>
+<td class="pr">32.325</td>
+<td class="amt">432,347</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1640742/000119312526487446/xslF345X03/ownership.xml">03 Dec 2026 <span class="f_t">19:48</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=AVLN&po=&so=&tp=">AVLN</a></td>
+<td class="iss_name">Avalyn Pharma Inc <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1640742">CARLSON DOUGLAS R</a></td>
+<td class="rel">See Remarks</td>
+<td class="t_date">01 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">1,500</td>
+<td class="pr">31.2221</td>
+<td class="amt">46,833</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1820892/000182089226000005/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">19:46</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=JACK&po=&so=&tp=">JACK</a></td>
+<td class="iss_name">JACK IN THE BOX INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1820892">HOOPER DAWN E</a></td>
+<td class="rel">EVP, Chief Financial Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">189</td>
+<td class="pr">13.8696</td>
+<td class="amt">2,621</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col2">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1820892/000182089226000005/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">19:46</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=JACK&po=&so=&tp=">JACK</a></td>
+<td class="iss_name">JACK IN THE BOX INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1820892">HOOPER DAWN E</a></td>
+<td class="rel">EVP, Chief Financial Officer</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">540</td>
+<td class="pr">13.8693</td>
+<td class="amt">7,489</td>
+<td class="dir_ind">D</td>
+</tr><tr class="col1">
+<td class="f_date"><a target="_blank" href="https://www.sec.gov/Archives/edgar/data/1890027/000189002726000005/xslF345X03/form4.xml">03 Dec 2026 <span class="f_t">19:36</span></a></td>
+<td class="iss_sym"><a href="/m/ins/ins.php?t=y2&am=0&sym=JACK&po=&so=&tp=">JACK</a></td>
+<td class="iss_name">JACK IN THE BOX INC <span></span></td>
+<td class="rep_name"><a href="/m/ins/ins.php?t=y2&rid=1890027">COOK RICHARD D</a></td>
+<td class="rel">SVP, CHIEF TECHNOLOGY OFFICER</td>
+<td class="t_date">03 Dec 2026</td>
+<td class="tran_code red">Sale <span></span></td>
+<td class="sh">395</td>
+<td class="pr">13.8685</td>
+<td class="amt">5,478</td>
+<td class="dir_ind">D</td>
+</tr></tbody></table><div id="pages"><a href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=1">Prev </a><a class="sel" href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=1">1</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=2">2</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=3">3</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=4">4</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=5">5</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=6">6</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=7">7</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=8">8</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=9">9</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=10">10</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=11">11</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=12">12</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=13">13</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=14">14</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=15">15</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=16">16</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=17">17</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=18">18</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=19">19</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=20">20</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=21">21</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=22">22</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=23">23</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=24">24</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=25">25</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=26">26</a><a  href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=27">27</a><a href="/m/ins/ins.php?t=w&am=0&sym=&o=fd&d=d&L=2"> Next</a></div><p id="fn">
+* D/I = Direct / Indirect<br/>
+* 10% = Entity with 10% or higher ownership stake<br/>
+* <span>A</span> = Amendment Filing (SEC Form 4/A)
+</p></div><link rel="stylesheet" href="/m/ins/footer.css" type="text/css" />
+
+<div class="cleared"></div>
+
+<div id="foot">
+<a href="/m/ins/ins.php">Home</a>
+<a href="/m/contact.php">Contact us</a>
+<a href="/m/inc/tos.php">Terms of Service</a>
+<a href="/m/inc/privacy.php">Privacy</a>
+</div>
+
+</div>
+</body>
+</html>

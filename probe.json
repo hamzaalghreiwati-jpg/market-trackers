@@ -1,0 +1,110 @@
+{
+ "ranAt": "2026-12-04T07:47:04.186Z",
+ "results": [
+  {
+   "id": "dataroma-week-p1",
+   "status": 200,
+   "bytes": 75939,
+   "rows": 100
+  },
+  {
+   "id": "dataroma-week-p2",
+   "status": 200,
+   "bytes": 75717,
+   "rows": 100
+  },
+  {
+   "id": "dataroma-week-p3",
+   "status": 200,
+   "bytes": 76246,
+   "rows": 100
+  },
+  {
+   "id": "dataroma-week-p4",
+   "status": 200,
+   "bytes": 75834,
+   "rows": 100
+  },
+  {
+   "id": "dataroma-week-p5",
+   "status": 200,
+   "bytes": 75657,
+   "rows": 100
+  },
+  {
+   "id": "dataroma-week-p6",
+   "status": 200,
+   "bytes": 75440,
+   "rows": 100
+  },
+  {
+   "id": "dataroma-week-p7",
+   "status": 200,
+   "bytes": 75451,
+   "rows": 100
+  },
+  {
+   "id": "dataroma-week-p8",
+   "status": 200,
+   "bytes": 75688,
+   "rows": 100
+  },
+  {
+   "id": "dataroma-month-extent",
+   "status": 200,
+   "lastPage": 30,
+   "firstPageFirst": "03 Dec 2026 21:20",
+   "firstPageLast": "03 Dec 2026 09:07",
+   "lastPageFirst": "05 Nov 2026 21:05",
+   "lastPageLast": "04 Nov 2026 17:30",
+   "lastPageRows": 100
+  },
+  {
+   "id": "dataroma-stock-aapl",
+   "status": 200,
+   "bytes": 13406,
+   "head": "DATAROMA Superinvestor Ownership DATAROMA Home Commentaries/Articles Superinvestors Activity S&P500 Grid Grand Portfolio RealTime Insider >\" /> Viewing this page requires JavaScript to be enabled Apple Inc. (AAPL) Sector: Technology Super Investor Stats: Ownership count: 23 Ownership rank: 10 % of all portfolios: 1.319% Hold Price * : $333.02 Total insider Buys/Sells last 6 months: Transactions Total Buys 0 $0 Sells 42 $171,056,194 AAPL Chart by TradingView Ownership Activity Buys Sells Insider Portfolio Manager % of portfolio Recent activity Shares Value &#8801 Duan Yongping - H&H International Investment 41.07 Reduce 21.76% 21,202,403 7,060,824,000 &#8801 Warren Buffett - Berkshire Hathaway 24.95 227,917,808 75,901,188,000 &#8801 David Rolfe - Wedgewood Partners 8.64 Reduce 8.56% 119,494 39,794,000 &#8801 Francis Chou - Chou Associates 6.29 40,000 13,321,000 &#8801 Jensen Investment Management 6.01 Reduce 33.14% 575,644 191,701,000 &#8801 Muhlenkamp 5.05 Add 0.29% 62,308 20,750,000 &#8801 David Katz - Matrix Asset Advisors 4.14 Reduce 0.82% 150,926 50,261,000 &#8801 Sanders Capital 3.38 Reduce 0.42% 10,484,052 3,491,399,000 &#8801 Thomas Gayner - Markel Group 3.18 1,227,290 408,712,000 &#8801 Mairs & Power Funds 2.90 Reduce 16.57% 949,786 316,298,000 &#8801 Torray Funds 2.25 Reduce 5.54% 45,686 15,214,000 &#8801 Li Lu - Himalaya Capital Management 0.97 110,600 36,832,000 &#8801 Kahn Brothers Group 0.17 3,092 1,030,000 &#8801 Christopher Bloomstran - Semper Augustus 0.16 Red"
+  },
+  {
+   "id": "13finfo-data-new-holdings",
+   "status": 200,
+   "bytes": 106,
+   "start": "{\"data\" : [[\"HTZ\", \"HERTZ GLOBAL HLDGS INC\", \"COM NEW\", \"42806J700\", 46533, 100.0, 12713963, null, null]]}"
+  },
+  {
+   "id": "13finfo-manager-pershing-inc",
+   "status": 200,
+   "finalUrl": "https://13f.info/manager/0002026053-pershing-square-inc",
+   "bytes": 30336,
+   "title": "Pershing Square Inc. 13F Filings",
+   "head": "Pershing Square Inc. 13F Filings PERSHING SQUARE INC. 13F Portfolio Filings Most recent 13F Q3 2026 Also reports for Pershing Square Capital Management, L.P. Pershing Square HHH Holdings, LLC ↗ Pershing Square Management, LLC ↗ 3 more Pershing Square Partner Group LLC ↗ Pershing Square PSUS Holdings, LLC ↗ PSCM GP, LLC ↗ Based on Q3 2026 13F notices 13D/G filings 13D on 1 security ↓ Notable people Bill Ackman Location New York, NY CIK 0002026053 Alternate names PERSHING SQUARE HOLDCO, L.P. Form D filings 1 filing All SEC filings View on sec.gov Holdings Value Quarter Holdings Value ($000) Top Holdings Form Type Date Filed Filing ID Q3 2026 16 30,796,550 PS, UBER, AMZN, MSFT 13F-HR 11/16/2026 000117266126005427 Q2 2026 1 6,055,760 PS NEW HOLDINGS 11/16/2026 000117266126005426 Q2 2026 14 19,465,693 UBER, BN, MSFT, AMZN 13F-HR 8/14/2026 000117266126003790 Q1 2026 1 569,340 HHH 13F-HR 5/15/2026 000117266126002339 Q4 2025 1 717,930 HHH 13F-HR 2/17/2026 000117266126001095 Q3 2025 1 739,530 HHH 13F-HR 11/14/2025 000117266125005115 Q2 2025 1 607,500 HHH 13F-HR 8/14/2025 000117266125003512 13D and 13G Filings All 13D and 13G filings Each security where the latest filing since 12/18/2024 is a 13D, newest first. Issuer Symbol CUSIP % of Class Shares Form Filed Pershing Square USA, Ltd. 13D ▸ 4 Reporting Persons; figures for Pershing Square PSUS Holdings, LLC 100.0% 1,000,000 13D 5/7/2026 ",
+   "sample": "<table id=\"managerFilings\" class=\"border shadow table-fixed\">\n    <thead>\n      <tr>\n        <th class=\"px-3 py-2 bg-white text-sm font-medium text-gray-500 uppercase\">Quarter</th>\n        <th class=\"px-3 py-2 bg-white text-sm font-medium text-gray-500 uppercase\">Holdings</th>\n        <th class=\"px-3 py-2 bg-white text-sm font-medium text-gray-500 uppercase\">Value ($000)</th>\n        <th class=\"px-3 py-2 bg-white text-sm font-medium text-gray-500 uppercase\">Top Holdings</th>\n        <th class=\"px-3 py-2 bg-white text-sm font-medium text-gray-500 uppercase\">Form Type</th>\n        <th class=\"px-3 py-2 bg-white text-sm font-medium text-gray-500 uppercase\">Date Filed</th>\n        <th class=\"px-3 py-2 bg-white text-sm font-medium text-gray-500 uppercase\">Filing ID</th>\n      </tr>\n    </thead>\n    <tbody class=\"font-mono\">\n          <tr class=\"bg-gray-50 even:bg-white hover:bg-gray-200\">\n            <td class=\"px-3 py-2 text-center\" data-order=\"2026-09-30\">\n              <a href=\"/13f/000117266126005427-pershing-square-inc-q3-2026\">Q3 2026</a>\n            </td>\n            <td class=\"px-3 py-2 text-right\">16</td>\n            <td class=\"px-3 py-2 text-right\" data-order=\"30796550.126\">\n              30,796,550\n            </td>\n            <td class=\"px-3 py-2 truncate group hover:overflow-visible\" title=\"PS, UBER, AMZN, MSFT\">\n              <span class=\"group-hover:bg-white group-hover:relative group-hover:px-1 group-hover:-ml-1 group-hover:rounded group-hover:shadow\">\n                PS, UBER, AMZN, MSFT\n              </span>\n            </td>\n            <td class=\"px-3 py-2 text-center truncate\" title=\"13F-HR\">\n              13F-HR\n            </td>\n            <td class=\"px-3 py-2 text-right\" data-order=\"2026-11-16\">11/16/2026</td>\n            <td class=\"px-3 py-2 text-center\">000117266126005427</td>\n          </tr>\n          <tr class=\"bg-gray-50 even:bg-white hover:bg-gray-200\">\n            <td class=\"px-3 py-2 text-center\" data-order=\"2026-06-30\">\n              <a href=\"/13f/000117266126005426-pershing-square-inc-q2-2026-new-holdings\">Q2 2026</a>\n            </td>\n            <td class=\"px-3 py-2 text-right\">1</td>\n            <td class=\"px-3 py-2 text-right\" data-order=\"6055759.509\">\n              6,055,760\n            </td>\n            <td class=\"px-3 py-2 truncate group hover:overflow-visible\" title=\"PS\">\n              <span class=\"group-hover:bg-white group-hover:relative group-hover:px-1 group-hover:-ml-1 group-hover:rounded group-hover:shadow\">\n                PS\n              </span>\n            </td>\n            <td class=\"px-3 py-2 text-center truncate\" title=\"NEW HOLDINGS\">\n              NEW HOLDINGS\n            </td>\n            <td class=\"px-3 py-2 text-right\" data-order=\"2026-11-16\">11/16/2026</td>\n            <td class=\"px-3 py-2 text-center\">000117266126005426</td>\n          </tr>\n          <tr class=\"bg-gray-50 even:bg-white hover:bg-gray-200\">\n            <td class=\"px-3 py-2 text-center\" data-order=\"2026-06-30\">\n              <a href=\"/13f/000117266126003790-pershing-square-inc-q2-2026\">Q2 2026</a>\n            </td>\n            <td class=\"px-3 py-2 text-right\">14</td>\n            <td class=\"px-3 py-2 text-right\" data-order=\"19465692.772\">\n              19,465,693\n            </td>\n            <td class=\"px-3 py-2 truncate group hover:overflow-visible\" title=\"UBER, BN, MSFT, AMZN\">\n              <span class=\"group-hover:bg-white group-hover:relative group-hover:px-1 group-hover:-ml-1 group-hover:rounded group-hover:shadow\">\n                UBER, BN, MSFT, AMZN\n              </span>\n            </td>\n            <td class=\"px-3 py-2 text-center truncate\" title=\"13F-HR\">\n              13F-HR\n            </td>\n            <td class=\"px-3 py-2 text-right\" data-order=\"2026-08-14\">8/14/2026</td>\n            <td class=\"px-3 py-2 text-center\">000117266126003790</td>\n          </tr>\n          <tr class=\"bg-gray-50 even:bg-white hover:bg-gray-200\">\n            <td class=\"px-3 py-2 text-center\" data-order=\"2026-03-31\">\n              <a href=\"/13f/000117266126002339-pershing-square-inc-q1-2026\">Q1 2026</a>\n            </td>\n            <td class=\"px-3 py-2 text-right\">1</td>\n            <td class=\"px-3 py-2 text-right\" data-order=\"569340.0\">\n              569,340\n            </td>\n            <td class=\"px-3 py-2 truncate group hover:overflow-visible\" title=\"HHH\">\n              <span class=\"group-hover:bg-white group-hover:relative group-hover:px-1 group-hover:-ml-1 group-hover:rounded group-hover:shadow\">\n                HHH\n              </span>\n            </td>\n            <td class=\"px-3 py-2 text-center truncate\" title=\"13F-HR\">\n              13F-HR\n            </td>\n            <td class=\"px-3 py-2 text-right\" data-order=\"2026-05-15\">5/15/2026</td>\n            <td class=\"px-3 py-2 text-center\">000117266126002339</td>\n          </tr>\n          <tr class=\"bg-gray-50 even:bg-white hover:bg-gray-200\">\n            <td class=\"px-3 py-2 text-center\" data-order=\"2025-12-31\">\n              <a href=\"/13f/000117266126001095-pershing-square-holdco-l-p-q4-2025\">Q4 2025</a>\n            </td>\n            <td class=\"px-3 py-2 text-right\">1</td>\n            <td class=\"px-3 py-2 text-right\" data-order=\"71793"
+  },
+  {
+   "id": "13finfo-data-pershing-inc-q3",
+   "status": 200,
+   "bytes": 1435,
+   "start": "{\"data\" : [[\"PS\", \"PERSHING SQUARE INC\", \"COM\", \"71531U102\", 10309165, 33.5, 184289699, null, null], [\"UBER\", \"UBER TECHNOLOGIES INC\", \"COM\", \"90353T100\", 2347719, 7.6, 34268279, null, null], [\"AMZN\", \"AMAZON COM INC\", \"COM\", \"023135106\", 2119214, 6.9, 8505779, null, null], [\"MSFT\", \"MICROSOFT CORP\", \"COM\", \"594918104\", 2084825, 6.8, 4064779, null, null], [\"META\", \"META PLATFORMS INC\", \"CL A\", \"30303M102\", 2054651, 6.7, 2833299, null, null], [\"HHH\", \"HOWARD HUGHES HOLDINGS INC\", \"COM\", \"44267T102\", 2050468, 6.7, 27852064, null, null], [\"BN\", \"BROOKFIELD CORP\", \"CL A LTD VT SH\", \"11271J107\", 1871531, 6.1, 51331099, null, null], [\"QSR\", \"RESTAURANT BRANDS INTL INC\", \"COM\", \"76131D103\", 1564263, 5.1, 22007079, null, null], [\"NFLX\", \"NETFLIX INC.\", \"COM\", \"64110L106\", 1072418, 3.5, 15412744, null, null], [\"MA\", \"MASTERCARD INCORPORATED\", \"CL A\", \"57636Q104\", 1041406, 3.4, 1888419, null, null], [\"V\", \"VISA INC\", \"COM CL A\", \"92826C839\", 1031535, 3.3, 2870720, null, null], [\"SPGI\", \"S&P GLOBAL INC\", \"COM\", \"78409V104\", 1022921, 3.3, 2593155, null, null], [\"ICE\", \"INTERCONTINENTAL EXCHANGE IN\", \"COM\", \"45866F104\", 1008855, 3.3, 6635899, null, null], [\"ALC\", \"ALCON AG\", \"ORD SHS\", \"H01301128\", 954175, 3.1, 14736308, null, null], [\"PSUS\", \"PERSHING SQUARE USA LTD\", \"COM SHS\", \"71531T105\", 148400, 0.5, 4000000, null, null], [\"SEG\", \"SEAPORT ENTMT GROUP INC\", \"COMMON STOCK\", \"812215200\", 114994, 0.4, 5023780, null, null]]}"
+  }
+ ],
+ "amendRows": [
+  "<tr class=\"col2\">\n<td class=\"f_date\"><a target=\"_blank\" href=\"https://www.sec.gov/Archives/edgar/data/2141763/000119312526487536/xslF345X03/ownership.xml\">03 Dec 2026 <span class=\"f_t\">21:19</span></a></td>\n<td class=\"iss_sym\"><a href=\"\"></a></td>\n<td class=\"iss_name\">Core University Living Real Estate Income Trust <span></span></td>\n<td class=\"rep_name\"><a href=\"/m/ins/ins.php?t=y2&rid=2141763\">LIFSHIN MARC CHANIN</a></td>\n<td class=\"rel\">Director , 10%</td>\n<td class=\"t_date\">01 Oct 2026</td>\n<td class=\"tran_code red\">Sale <span>A</span></td>\n<td class=\"sh\">496,322</td>\n<td class=\"pr\">9.87</td>\n<td class=\"amt\">4,898,698</td>\n<td class=\"dir_ind\">I</td>\n</tr>",
+  "<tr class=\"col1\">\n<td class=\"f_date\"><a target=\"_blank\" href=\"https://www.sec.gov/Archives/edgar/data/2140787/000119312526487524/xslF345X03/ownership.xml\">03 Dec 2026 <span class=\"f_t\">21:13</span></a></td>\n<td class=\"iss_sym\"><a href=\"\"></a></td>\n<td class=\"iss_name\">Core University Living Real Estate Income Trust <span></span></td>\n<td class=\"rep_name\"><a href=\"/m/ins/ins.php?t=y2&rid=2140787\">CS RE HOLDINGS, LLC</a></td>\n<td class=\"rel\">10%</td>\n<td class=\"t_date\">01 Oct 2026</td>\n<td class=\"tran_code red\">Sale <span>A</span></td>\n<td class=\"sh\">496,322</td>\n<td class=\"pr\">9.87</td>\n<td class=\"amt\">4,898,698</td>\n<td class=\"dir_ind\">D</td>\n</tr>",
+  "<tr class=\"col1\">\n<td class=\"f_date\"><a target=\"_blank\" href=\"https://www.sec.gov/Archives/edgar/data/1649404/000164940426000006/xslF345X03/wk-form4a_1796347556.xml\">03 Dec 2026 <span class=\"f_t\">20:25</span></a></td>\n<td class=\"iss_sym\"><a href=\"/m/ins/ins.php?t=y2&am=0&sym=SBH&po=&so=&tp=\">SBH</a></td>\n<td class=\"iss_name\">Sally Beauty Holdings Inc <span></span></td>\n<td class=\"rep_name\"><a href=\"/m/ins/ins.php?t=y2&rid=1649404\">SPINKS MARK GREGORY</a></td>\n<td class=\"rel\">President Beauty Systems Group</td>\n<td class=\"t_date\">18 Nov 2026</td>\n<td class=\"tran_code red\">Sale <span>A</span></td>\n<td class=\"sh\">129,350</td>\n<td class=\"pr\">18.82</td>\n<td class=\"amt\">2,434,367</td>\n<td class=\"dir_ind\">D</td>\n</tr>",
+  "<tr class=\"col1\">\n<td class=\"f_date\"><a target=\"_blank\" href=\"https://www.sec.gov/Archives/edgar/data/2124256/000095010326018811/xslF345X03/ownership.xml\">03 Dec 2026 <span class=\"f_t\">16:08</span></a></td>\n<td class=\"iss_sym\"><a href=\"/m/ins/ins.php?t=y2&am=0&sym=VTMX&po=&so=&tp=\">VTMX</a></td>\n<td class=\"iss_name\">Vesta Real Estate Corp S.A.B. de C.V. <span></span></td>\n<td class=\"rep_name\"><a href=\"/m/ins/ins.php?t=y2&rid=2124256\">BERHO CORONA LORENZO MANUEL</a></td>\n<td class=\"rel\">Executive Chairman Board</td>\n<td class=\"t_date\">13 Nov 2026</td>\n<td class=\"tran_code red\">Sale <span>A</span></td>\n<td class=\"sh\">61,773</td>\n<td class=\"pr\">3.76</td>\n<td class=\"amt\">232,266</td>\n<td class=\"dir_ind\">D</td>\n</tr>"
+ ],
+ "cellClasses": [
+  "f_date",
+  "iss_sym",
+  "iss_name",
+  "rep_name",
+  "rel",
+  "t_date",
+  "tran_code red",
+  "sh",
+  "pr",
+  "amt",
+  "dir_ind",
+  "tran_code green"
+ ]
+}
