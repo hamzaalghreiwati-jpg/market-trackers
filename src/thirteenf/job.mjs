@@ -2,14 +2,12 @@
 // allows and saves its place, so it works inside a 30-second scheduled function
 // as well as in one long run from the command line or GitHub Actions.
 //
-//   check     read each manager's EDGAR submissions list (data.sec.gov)
-//   fetch     download and parse filings that are not stored yet
-//   map       CUSIP -> ticker (OpenFIGI)
+//   check     read each manager's filing list (the source is 13f.info, see providers/)
+//   fetch     download the holdings of filings that are not stored yet
+//   map       CUSIP -> ticker (the source's own tickers first, OpenFIGI for the rest)
 //   aggregate rebuild the documents the website reads
 
-import { secUrls } from '../lib/sec.mjs';
 import { mapLimit } from '../lib/runner.mjs';
-import { parse13FSubmission } from './parse.mjs';
 import { buildThirteenF, HOLDINGS_FORMS, NOTICE_FORMS } from './aggregate.mjs';
 import { mapCusips } from '../enrich/figi.mjs';
 import { quarterLabel, filingDeadline, todayIn, addDays } from '../lib/dates.mjs';
@@ -21,30 +19,32 @@ export const COMPANIES_KEY = 'ref/companies.json';
 const filingKey = (cik, accession) => `13f/filings/${cik}/${accession}.json`;
 const MISS_RETRY_MS = 30 * 86_400_000;
 
-/** Pick the 13F filings worth keeping from a submissions "recent" block. */
-export function select13FFilings(recent) {
-  const out = [];
-  const n = recent?.form?.length ?? 0;
-  for (let i = 0; i < n; i += 1) {
-    const form = recent.form[i];
-    if (!HOLDINGS_FORMS.has(form) && !NOTICE_FORMS.has(form)) continue;
-    out.push({
-      accession: recent.accessionNumber[i],
-      form,
-      filedDate: recent.filingDate?.[i] ?? null,
-      period: recent.reportDate?.[i] || null,
-      acceptedAt: recent.acceptanceDateTime?.[i] ?? null,
-    });
-  }
+/**
+ * Pick the 13F filings worth keeping from a manager's filing list: every report
+ * for the two newest quarters that have holdings, plus the latest notice that
+ * says a quarter's holdings are reported by someone else.
+ */
+export function select13FFilings(filings) {
+  const out = (filings ?? []).filter((f) => HOLDINGS_FORMS.has(f.form) || NOTICE_FORMS.has(f.form));
   const holdingPeriods = [...new Set(out.filter((f) => HOLDINGS_FORMS.has(f.form) && f.period).map((f) => f.period))].sort().reverse().slice(0, 2);
   const newestHoldings = holdingPeriods[0] ?? '';
   const keep = out.filter((f) => (HOLDINGS_FORMS.has(f.form) ? holdingPeriods.includes(f.period) : (f.period ?? '') > newestHoldings));
   // Only the most recent notice matters.
   const notices = keep.filter((f) => NOTICE_FORMS.has(f.form)).sort((a, b) => (b.period ?? '').localeCompare(a.period ?? '') || (b.filedDate ?? '').localeCompare(a.filedDate ?? ''));
-  return [...keep.filter((f) => HOLDINGS_FORMS.has(f.form)), ...notices.slice(0, 1)];
+  return [...keep.filter((f) => HOLDINGS_FORMS.has(f.form)), ...notices.slice(0, 1)].map((f) => ({
+    accession: f.accession,
+    form: f.form,
+    amendmentType: f.amendmentType ?? null,
+    filedDate: f.filedDate ?? null,
+    period: f.period ?? null,
+    acceptedAt: null,
+    holdings: f.holdings ?? null,
+    value: f.value ?? null,
+    reportedBy: f.reportedBy ?? [],
+  }));
 }
 
-export async function run13F(ctx, { sec, managers, force = false, fetchImpl = fetch }) {
+export async function run13F(ctx, { source, managers, force = false, fetchImpl = fetch }) {
   const { internal, pub, settings, log, note } = ctx;
   const opt = settings.thirteenF;
   const state = (await internal.getJSON(STATE_KEY)) ?? { version: 1, managers: {}, parsed: {}, failed: {}, dirty: false, lastAggregateAt: null };
@@ -67,25 +67,22 @@ export async function run13F(ctx, { sec, managers, force = false, fetchImpl = fe
     .sort((a, b) => (state.managers[a.cik]?.checkedAt ?? '').localeCompare(state.managers[b.cik]?.checkedAt ?? ''));
 
   if (due.length) {
-    await mapLimit(due, 3, async (m) => {
+    await mapLimit(due, 2, async (m) => {
       const prev = state.managers[m.cik] ?? {};
       try {
-        const sub = await sec.getJson(secUrls.submissions(m.cik), { timeout: Math.max(4000, Math.min(20_000, ctx.timeLeft() - 1500)) });
-        if (!sub) {
-          state.managers[m.cik] = { ...prev, error: 'This CIK was not found on EDGAR.', checkedAt: new Date().toISOString(), filings: prev.filings ?? [] };
+        const page = await source.listFilings(m.cik, { timeout: Math.max(4000, Math.min(20_000, ctx.timeLeft() - 1500)) });
+        if (!page) {
+          state.managers[m.cik] = { ...prev, error: `${source.name} has no manager with this CIK.`, checkedAt: new Date().toISOString(), filings: prev.filings ?? [] };
         } else {
-          const filings = select13FFilings(sub.filings?.recent).map((f) => {
-            const old = (prev.filings ?? []).find((x) => x.accession === f.accession);
-            return old?.reportedBy ? { ...f, reportedBy: old.reportedBy } : f;
-          });
+          const filings = select13FFilings(page.filings);
           const changed = JSON.stringify((prev.filings ?? []).map((f) => f.accession)) !== JSON.stringify(filings.map((f) => f.accession));
           if (changed) state.dirty = true;
-          state.managers[m.cik] = { name: sub.name ?? prev.name ?? null, checkedAt: new Date().toISOString(), filings, error: null };
+          state.managers[m.cik] = { name: page.name ?? prev.name ?? null, checkedAt: new Date().toISOString(), filings, error: null };
         }
         counters.checked += 1;
       } catch (err) {
-        if (err.name === 'SecAccessError') throw err;
-        state.managers[m.cik] = { ...prev, filings: prev.filings ?? [], error: `Could not read EDGAR: ${err.message}` };
+        if (err.name === 'SourceAccessError') throw err;
+        state.managers[m.cik] = { ...prev, filings: prev.filings ?? [], error: `Could not read ${source.name}: ${err.message}` };
       }
     }, () => !ctx.hasTime(6000));
     await save();
@@ -93,40 +90,41 @@ export async function run13F(ctx, { sec, managers, force = false, fetchImpl = fe
   }
 
   // ---- fetch ----
+  // Notices (13F-NT) carry no holdings: the filing list already says who reports them.
   const work = [];
   for (const m of managers) {
     for (const f of state.managers[m.cik]?.filings ?? []) {
       const failures = state.failed[f.accession]?.count ?? 0;
       if (failures >= 3) continue;
-      if (HOLDINGS_FORMS.has(f.form) && !state.parsed[f.accession]) work.push({ m, f, kind: 'holdings' });
-      else if (NOTICE_FORMS.has(f.form) && !f.reportedBy) work.push({ m, f, kind: 'notice' });
+      if (HOLDINGS_FORMS.has(f.form) && !state.parsed[f.accession]) work.push({ m, f });
     }
   }
   work.sort((a, b) => (b.f.period ?? '').localeCompare(a.f.period ?? ''));
 
   const cusipValues = work.length ? ((await internal.getJSON(CUSIPS_KEY)) ?? {}) : null;
+  const seeds = {}; // CUSIP -> ticker and name, as the source lists them
   let remaining = work.length;
   for (const item of work) {
     if (!ctx.hasTime(9000)) break;
-    const { m, f, kind } = item;
+    const { m, f } = item;
     try {
-      const txt = await sec.getText(secUrls.filingText(m.cik, f.accession), { timeout: Math.max(5000, ctx.timeLeft() - 4000), retries: 1 });
-      if (txt == null) throw new Error('Filing not found in the EDGAR archive (404).');
-      const parsed = parse13FSubmission(txt, { filedDate: f.filedDate });
-      if (kind === 'notice') {
-        f.reportedBy = parsed.cover.otherManagers;
-      } else {
-        await internal.setJSON(filingKey(m.cik, f.accession), parsed);
-        state.parsed[f.accession] = { cik: m.cik, at: new Date().toISOString(), positions: parsed.totals.positions };
-        for (const p of parsed.positions) if (!(cusipValues[p.cusip] >= p.value)) cusipValues[p.cusip] = Math.round(p.value);
-        counters.fetched += 1;
+      const parsed = await source.getFiling(f, { timeout: Math.max(5000, ctx.timeLeft() - 4000) });
+      if (parsed == null) throw new Error(`${source.name} has no holdings data for this filing (404).`);
+      if (!parsed.positions.length) throw new Error(`${source.name} lists no holdings for this filing yet.`);
+      await internal.setJSON(filingKey(m.cik, f.accession), parsed);
+      state.parsed[f.accession] = { cik: m.cik, at: new Date().toISOString(), positions: parsed.totals.positions };
+      for (const p of parsed.positions) {
+        if (!(cusipValues[p.cusip] >= p.value)) cusipValues[p.cusip] = Math.round(p.value);
+        if (p.ticker && p.type === 'SH') seeds[p.cusip] = { t: p.ticker, n: p.issuer };
       }
+      for (const w of parsed.warnings) note(`${m.label}: ${w}`);
+      counters.fetched += 1;
       delete state.failed[f.accession];
       state.dirty = true;
       remaining -= 1;
-      log(`${m.label}: ${f.form} for ${f.period} (${kind === 'notice' ? 'notice' : `${parsed.totals.positions} positions`})`);
+      log(`${m.label}: ${f.form} for ${f.period} (${parsed.totals.positions} positions)`);
     } catch (err) {
-      if (err.name === 'SecAccessError') { await save(); throw err; }
+      if (err.name === 'SourceAccessError') { await save(); throw err; }
       const prev = state.failed[f.accession] ?? { count: 0 };
       state.failed[f.accession] = { count: prev.count + 1, error: err.message, at: new Date().toISOString() };
       note(`${m.label}: could not read ${f.form} ${f.accession} (${err.message})`);
@@ -134,6 +132,19 @@ export async function run13F(ctx, { sec, managers, force = false, fetchImpl = fe
     await save();
   }
   if (cusipValues && counters.fetched) await internal.setJSON(CUSIPS_KEY, cusipValues);
+
+  // The source lists a ticker beside most securities. Keep those, and leave
+  // anything already mapped (for example by OpenFIGI) as it is.
+  if (Object.keys(seeds).length) {
+    const map = (await internal.getJSON(CUSIP_MAP_KEY)) ?? {};
+    let seeded = 0;
+    for (const [cusip, seed] of Object.entries(seeds)) {
+      if (map[cusip] && !map[cusip].miss) continue;
+      map[cusip] = { t: seed.t, n: seed.n, st: null, at: Date.now(), src: source.name };
+      seeded += 1;
+    }
+    if (seeded) await internal.setJSON(CUSIP_MAP_KEY, map);
+  }
 
   // ---- map CUSIPs to tickers ----
   let unmappedLeft = 0;
@@ -185,7 +196,7 @@ export async function run13F(ctx, { sec, managers, force = false, fetchImpl = fe
       filingsPending: remaining,
       unmappedCusips: unmappedLeft,
       thisRun: counters,
-      secRequests: sec.stats.requests,
+      sourceRequests: source.stats.requests,
     },
   };
 }

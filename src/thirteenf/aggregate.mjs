@@ -5,7 +5,7 @@
 import { diffPositions, mergeCusipChanges, classify, priceFits, STATUS, SPLIT_RATIOS, SHARE_MATCH } from './diff.mjs';
 import { prevQuarterEnd, quarterLabel, filingDeadline, daysBetween } from '../lib/dates.mjs';
 import { prettyName } from '../lib/tickers.mjs';
-import { secUrls } from '../lib/sec.mjs';
+import { links } from '../lib/links.mjs';
 
 export const HOLDINGS_FORMS = new Set(['13F-HR', '13F-HR/A']);
 export const NOTICE_FORMS = new Set(['13F-NT', '13F-NT/A']);
@@ -268,7 +268,7 @@ export async function buildThirteenF({ managers, managerState = {}, loadFiling, 
   // ---- 5. Manager summaries and per-investor documents ----
   const managerRows = [];
   for (const e of entries) {
-    const edgarUrl = secUrls.browse13F(e.cik);
+    const managerUrl = links.thirteenF.manager(e.cik);
     let status = 'ok';
     let statusText = null;
     if (!e.cur) {
@@ -281,10 +281,10 @@ export async function buildThirteenF({ managers, managerState = {}, loadFiling, 
     else if (period && e.cur.period < period) { status = 'behind'; statusText = `No holdings report for ${quarterLabel(period)} yet. Latest on file: ${quarterLabel(e.cur.period)}.`; }
 
     const summary = {
-      cik: e.cik, label: e.label, name: e.name ?? e.cur?.managerName ?? null, status, statusText, edgarUrl,
+      cik: e.cik, label: e.label, name: e.name ?? e.cur?.managerName ?? null, status, statusText, managerUrl,
       period: e.cur?.period ?? null, periodLabel: e.cur ? quarterLabel(e.cur.period) : null,
       filedDate: e.cur?.filedDate ?? null, accession: e.cur?.accession ?? null,
-      filingUrl: e.cur ? secUrls.filingIndex(e.cik, e.cur.accession) : null,
+      filingUrl: e.cur ? links.thirteenF.filing(e.cur.accession) : null,
       value: e.cur ? Math.round(e.cur.value) : null, prevValue: e.prev ? Math.round(e.prev.value) : null,
       valueChange: e.cur && e.prev && e.prev.value > 0 ? round(e.cur.value / e.prev.value - 1) : null,
       positions: e.concentration?.positions ?? null, comparable: Boolean(e.comparable),
@@ -486,11 +486,11 @@ function noticeText(n) {
 function filingMeta(cik, slot) {
   return {
     period: slot.period, periodLabel: quarterLabel(slot.period), filedDate: slot.filedDate, acceptedAt: slot.acceptedAt,
-    accession: slot.accession, form: slot.form, filingUrl: secUrls.filingIndex(cik, slot.accession),
+    accession: slot.accession, form: slot.form, filingUrl: links.thirteenF.filing(slot.accession), officialUrl: links.official.filingIndex(cik, slot.accession),
     value: Math.round(slot.value), positions: slot.positions.length,
     confidentialOmitted: slot.flags.confidentialOmitted, combinationReport: slot.flags.combinationReport,
     otherIncludedManagers: slot.flags.otherIncludedManagers,
-    filings: slot.filings.map((f) => ({ ...f, url: secUrls.filingIndex(cik, f.accession) })),
+    filings: slot.filings.map((f) => ({ ...f, url: links.thirteenF.filing(f.accession), officialUrl: links.official.filingIndex(cik, f.accession) })),
     notes: [...new Set(slot.notes)].slice(0, 6),
   };
 }
