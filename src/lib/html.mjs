@@ -42,15 +42,18 @@ export function firstHref(html) {
  * Each row: { attrs, html, cells: [{ attrs, html, text }] }. Header rows come back
  * too, with cells that are <th>; callers skip them by looking at the cell count.
  */
-export function tableRows(html, { id = null } = {}) {
+export function tableRows(html, { id = null, all = false } = {}) {
   const source = String(html ?? '');
-  const open = id
-    ? new RegExp(`<table\\b[^>]*\\bid\\s*=\\s*["']${id}["'][^>]*>`, 'i').exec(source)
-    : /<table\b[^>]*>/i.exec(source);
-  if (!open) return [];
-  const start = open.index + open[0].length;
-  const end = source.indexOf('</table>', start);
-  const body = source.slice(start, end < 0 ? source.length : end);
+  let body = source;
+  if (!all) {
+    const open = id
+      ? new RegExp(`<table\\b[^>]*\\bid\\s*=\\s*["']${id}["'][^>]*>`, 'i').exec(source)
+      : /<table\b[^>]*>/i.exec(source);
+    if (!open) return [];
+    const start = open.index + open[0].length;
+    const end = source.indexOf('</table>', start);
+    body = source.slice(start, end < 0 ? source.length : end);
+  }
   const rows = [];
   for (const r of body.matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi)) {
     const cells = [];
