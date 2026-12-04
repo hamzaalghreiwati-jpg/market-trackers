@@ -1,0 +1,34 @@
+# Temporary: runs the source probe on GitHub's servers and publishes the raw
+# findings to the probe-results branch. Deleted once the data sources are chosen.
+
+name: Probe sources (temporary)
+
+on:
+  push:
+    branches: ['probe/**']
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/probe-sources.mjs
+      - name: Publish the findings
+        run: |
+          set -e
+          mkdir -p /tmp/out && cp probe-out/probe.json /tmp/out/probe.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan probe-results
+          git rm -rf --quiet . || true
+          cp /tmp/out/probe.json probe.json
+          git add probe.json
+          git commit --quiet -m "Probe findings"
+          git push --force origin probe-results
