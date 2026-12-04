@@ -9,7 +9,7 @@
 
 import { mapLimit } from '../lib/runner.mjs';
 import { buildThirteenF, HOLDINGS_FORMS, NOTICE_FORMS } from './aggregate.mjs';
-import { mapCusips } from '../enrich/figi.mjs';
+import { mapCusips } from '../lib/figi.mjs';
 import { quarterLabel, filingDeadline, todayIn, addDays } from '../lib/dates.mjs';
 
 const STATE_KEY = '13f/state.json';
@@ -201,7 +201,7 @@ export async function run13F(ctx, { source, managers, force = false, fetchImpl =
   };
 }
 
-/** Rebuild the public 13F documents from stored filings. Also used by the enrich job. */
+/** Rebuild the public 13F documents from stored filings. */
 export async function aggregate13F(ctx, { managers, state }) {
   const { internal, pub, settings, note } = ctx;
   state ??= (await internal.getJSON(STATE_KEY)) ?? { managers: {}, parsed: {} };

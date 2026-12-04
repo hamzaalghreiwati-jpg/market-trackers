@@ -9,11 +9,10 @@ import { buildCongressFeed } from '../src/congress/feed.mjs';
 import { runCongress } from '../src/congress/job.mjs';
 import { getPrice, runPrices, marketLikelyOpen, resetUniverseCache } from '../src/prices/service.mjs';
 import { createTwelveData } from '../src/prices/providers/twelvedata.mjs';
-import { pickFigiMatch, mapCusips } from '../src/enrich/figi.mjs';
-import { latestSharesOutstanding, runEnrich } from '../src/enrich/job.mjs';
+import { pickFigiMatch, mapCusips } from '../src/lib/figi.mjs';
 import { settings } from '../src/lib/config.mjs';
 import { openStores } from '../src/lib/store.mjs';
-import { createSecClient } from '../src/lib/sec.mjs';
+import { createSourceClient, SourceAccessError } from '../src/lib/source-client.mjs';
 import { runJob } from '../src/lib/runner.mjs';
 import { isoDate, addDays } from '../src/lib/dates.mjs';
 
@@ -45,7 +44,7 @@ test('congress: API rows are normalised and get a stable id', () => {
   assert.deepEqual({ ...row, id: undefined }, {
     chamber: 'House', member: 'Riley Sample', state: 'CA', district: '12', ticker: 'EX01', asset: 'Example Semiconductor Corp', assetType: 'Stock',
     side: 'sell', sideDetail: 'partial', typeText: 'Sale (Partial)', txDate: '2026-10-28', disclosedDate: '2026-11-20', lagDays: 23,
-    amountMin: 15_001, amountMax: 50_000, amountLabel: '$15,001 - $50,000', owner: 'Spouse', link: item.link, source: 'fmp', id: undefined,
+    amountMin: 15_001, amountMax: 50_000, amountLabel: '$15,001 - $50,000', owner: 'Spouse', link: item.link, comment: null, source: 'fmp', id: undefined,
   });
   assert.match(row.id, /^[0-9a-f]{16}$/);
   assert.equal(normalizeFmpRow(item, 'House').id, row.id);
@@ -74,13 +73,16 @@ test('congress: official House index lists periodic transaction reports only', a
   assert.equal(housePtrUrl(2026, '20039001'), filings[0].url);
 
   const zip = zipSync({ '2026FD.txt': strToU8('ignored'), '2026FD.xml': strToU8(fx('house-index.xml')) });
-  const ok = await fetchHouseFilings({ year: 2026, fetchImpl: async () => new Response(zip) });
+  const clientOf = (fetchImpl) => createSourceClient({ name: 'House Clerk', perSecond: 50, fetchImpl });
+  const ok = await fetchHouseFilings({ year: 2026, client: clientOf(async () => new Response(zip)) });
   assert.equal(ok.filings.length, 3);
   assert.equal(ok.note, null);
-  const missing = await fetchHouseFilings({ year: 2027, fetchImpl: async () => new Response('', { status: 404 }) });
+  const missing = await fetchHouseFilings({ year: 2027, client: clientOf(async () => new Response('', { status: 404 })) });
   assert.deepEqual(missing.filings, []);
-  const changed = await fetchHouseFilings({ year: 2026, fetchImpl: async () => new Response(zipSync({ 'x.xml': strToU8('<Other/>') })) });
+  const changed = await fetchHouseFilings({ year: 2026, client: clientOf(async () => new Response(zipSync({ 'x.xml': strToU8('<Other/>') }))) });
   assert.match(changed.note, /format may have changed/);
+  await assert.rejects(() => fetchHouseFilings({ year: 2026, client: clientOf(async () => new Response('this is not a zip file at all')) }), /not a ZIP/);
+  await assert.rejects(() => fetchHouseFilings({ year: 2026, client: clientOf(async () => new Response('no', { status: 403 })) }), SourceAccessError);
 });
 
 test('congress: feed window, ordering and lag', () => {
@@ -96,21 +98,6 @@ test('congress: feed window, ordering and lag', () => {
   assert.deepEqual({ trades: feed.stats.trades, buys: feed.stats.buys, sells: feed.stats.sells, members: feed.stats.members, lag: feed.stats.medianLagDays }, { trades: 2, buys: 1, sells: 1, members: 2, lag: 10 });
   assert.equal(summary.latest.length, 2);
   assert.deepEqual(tickers, ['EX01']);
-});
-
-test('congress job: without an API key it still publishes the official House filings and says what is missing', async () => {
-  const stores = await openStores('memory');
-  const year = today.slice(0, 4);
-  const xml = fx('house-index.xml').replaceAll('11/20/2026', `${today.slice(5, 7)}/${today.slice(8, 10)}/${year}`).replaceAll('<Year>2026</Year>', `<Year>${year}</Year>`);
-  const fetchImpl = async (url) => (url.includes(`${year}FD.zip`) ? new Response(zipSync({ [`${year}FD.xml`]: strToU8(xml) })) : new Response('', { status: 404 }));
-  const res = await runJob({ name: 'congress', stores, budgetMs: 30_000, runner: 'test', env: {}, settings, quiet: true }, (ctx) => runCongress(ctx, { fetchImpl }));
-  assert.equal(res.ok, true, res.error);
-  const feed = await stores.pub.getJSON('congress/feed.json');
-  assert.equal(feed.rows.length, 0);
-  assert.ok(feed.filings.length >= 1);
-  assert.equal(feed.sources.trades, null);
-  assert.equal(feed.sources.filings.id, 'house-clerk');
-  assert.ok(feed.notes.some((n) => /FMP_API_KEY/.test(n)));
 });
 
 test('congress job: API rows accumulate across polls and are not duplicated', async () => {
@@ -242,7 +229,7 @@ test('market hours helper', () => {
   assert.equal(marketLikelyOpen(new Date('2026-12-05T15:00:00Z')), false); // Saturday
 });
 
-// ---- ticker mapping and enrichment ----
+// ---- ticker mapping ----
 
 test('OpenFIGI: best match, misses, batching and rate limits', async () => {
   assert.deepEqual(pickFigiMatch([{ ticker: 'BAC PR L', marketSector: 'Equity', securityType2: 'Preference' }]), null, 'a ticker that is not a plain symbol is rejected');
@@ -264,49 +251,4 @@ test('OpenFIGI: best match, misses, batching and rate limits', async () => {
   assert.equal(mapped.C0000.miss, true);
   assert.equal(mapped.C0001.t, 'TC0001');
   assert.equal(stopped, 'rate-limited');
-});
-
-test('XBRL: the latest share count is taken by period end, then by filing date', () => {
-  const concept = { units: { shares: [
-    { end: '2026-04-17', val: 14_687_356_000, form: '10-Q', filed: '2026-05-01' },
-    { end: '2026-07-17', val: 14_594_180_000, form: '10-Q', filed: '2026-07-31' },
-    { end: '2026-07-17', val: 14_594_180_001, form: '10-Q/A', filed: '2026-08-15' },
-    { end: '2025-10-17', val: 14_776_353_000, form: '10-K', filed: '2025-10-31' },
-  ] } };
-  assert.deepEqual(latestSharesOutstanding(concept), { val: 14_594_180_001, end: '2026-07-17', filed: '2026-08-15', form: '10-Q/A' });
-  assert.equal(latestSharesOutstanding({ units: {} }), null);
-  assert.equal(latestSharesOutstanding(null), null);
-});
-
-test('enrich job: sectors and share counts come from data.sec.gov and are cached', async () => {
-  const stores = await openStores('memory');
-  await stores.pub.setJSON('ref/universe.json', { tickers: ['EX01', 'EX02', 'EXETF'] });
-  await stores.internal.setJSON('ref/issuer-sic.json', { 222: { sic: 6022 } });
-  const urls = [];
-  const edgar = async (url) => {
-    urls.push(url);
-    if (url.endsWith('company_tickers.json')) {
-      const many = Object.fromEntries(Array.from({ length: 1200 }, (_, i) => [String(i + 2), { cik_str: 5000 + i, ticker: `ZZ${i}`, title: 'Filler' }]));
-      return Response.json({ 0: { cik_str: 111, ticker: 'EX01', title: 'Example One Inc.' }, 1: { cik_str: 222, ticker: 'EX02', title: 'Example Two' }, ...many });
-    }
-    if (url.endsWith('/submissions/CIK0000000111.json')) return Response.json({ name: 'Example One Inc.', sic: '3674', sicDescription: 'Semiconductors & Related Devices' });
-    if (url.includes('CIK0000000111/dei/EntityCommonStockSharesOutstanding')) return Response.json({ units: { shares: [{ end: '2026-10-20', val: 5_000_000, form: '10-Q', filed: '2026-11-01' }] } });
-    if (url.includes('CIK0000000222/dei/EntityCommonStockSharesOutstanding')) return new Response('', { status: 404 });
-    return new Response('unexpected', { status: 500 });
-  };
-  const sec = createSecClient({ userAgent: 'Desk desk@realfirm.io', perSecond: 9, fetchImpl: edgar });
-  const run = () => runJob({ name: 'enrich', stores, budgetMs: 60_000, runner: 'test', env: {}, settings, quiet: true }, (ctx) => runEnrich(ctx, { sec, managers: [] }));
-  const res = await run();
-  assert.equal(res.ok, true, res.error);
-  const by = (await stores.internal.getJSON('ref/companies.json')).byTicker;
-  assert.equal(by.EX01.sector, 'Technology');
-  assert.deepEqual(by.EX01.so, { val: 5_000_000, end: '2026-10-20', filed: '2026-11-01', form: '10-Q' });
-  assert.equal(by.EX02.sector, 'Financials', 'SIC already seen in a Form 4 header needs no extra request');
-  assert.equal(by.EX02.so, null);
-  assert.equal(by.EXETF.cik, undefined);
-  assert.equal(urls.filter((u) => u.includes('/submissions/')).length, 1);
-  assert.deepEqual({ withSector: res.summary.withSector, withShares: res.summary.withShares, withoutSecListing: res.summary.withoutSecListing, remaining: res.summary.remaining }, { withSector: 2, withShares: 1, withoutSecListing: 1, remaining: 0 });
-  const before = urls.length;
-  await run();
-  assert.equal(urls.length, before, 'nothing is requested again while the cache is fresh');
 });

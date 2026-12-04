@@ -8,7 +8,7 @@
 import { acquireLock } from './store.mjs';
 import { redact } from './http.mjs';
 
-export const JOBS = ['13f', 'form4', 'enrich', 'congress', 'prices'];
+export const JOBS = ['13f', 'form4', 'congress', 'prices'];
 
 export async function runJob({ name, stores, budgetMs = 24_000, runner = 'cli', env = process.env, settings, quiet = false }, fn) {
   const startedAt = Date.now();

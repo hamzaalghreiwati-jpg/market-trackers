@@ -2,29 +2,26 @@
 // the command line and GitHub Actions all start jobs through runNamedJob().
 
 import { settings, activeManagers } from './lib/config.mjs';
-import { createSecClient } from './lib/sec.mjs';
+import { createSourceClient } from './lib/source-client.mjs';
 import { runJob, JOBS } from './lib/runner.mjs';
 import { run13F } from './thirteenf/job.mjs';
+import { createThirteenFInfo } from './thirteenf/providers/thirteenfinfo.mjs';
 import { runForm4 } from './form4/job.mjs';
-import { runEnrich } from './enrich/job.mjs';
+import { createDataroma } from './form4/providers/dataroma.mjs';
 import { runCongress } from './congress/job.mjs';
 import { runPrices } from './prices/service.mjs';
 
 export { JOBS, settings };
 
-function secClient(env) {
-  return createSecClient({
-    userAgent: env.SEC_USER_AGENT,
-    perSecond: Number(env.SEC_MAX_RPS) || settings.sec.maxRequestsPerSecond,
-    concurrency: settings.sec.maxConcurrent,
-  });
+/** One polite client per website: its own pace, and an honest User-Agent that carries no personal details. */
+function clientFor(name) {
+  return createSourceClient({ name, perSecond: settings.sources.requestsPerSecond, concurrency: settings.sources.maxConcurrent });
 }
 
 const RUNNERS = {
-  '13f': (ctx, o) => run13F(ctx, { sec: secClient(ctx.env), managers: activeManagers(), force: o.force }),
-  form4: (ctx, o) => runForm4(ctx, { sec: secClient(ctx.env), force: o.force }),
-  enrich: (ctx, o) => runEnrich(ctx, { sec: secClient(ctx.env), managers: activeManagers(), force: o.force }),
-  congress: (ctx, o) => runCongress(ctx, { force: o.force }),
+  '13f': (ctx, o) => run13F(ctx, { source: createThirteenFInfo({ client: clientFor('13f.info') }), managers: activeManagers(), force: o.force }),
+  form4: (ctx, o) => runForm4(ctx, { source: createDataroma({ client: clientFor('Dataroma') }), force: o.force }),
+  congress: (ctx, o) => runCongress(ctx, { force: o.force, client: clientFor('House Clerk') }),
   prices: (ctx, o) => runPrices(ctx, { force: o.force }),
 };
 

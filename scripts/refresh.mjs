@@ -5,7 +5,7 @@
 //   node scripts/refresh.mjs 13f --local            write to ./.data (for `npm run dev`)
 //   node scripts/refresh.mjs all                    write to the live site's Netlify Blobs
 //   node scripts/refresh.mjs form4 --budget=900     give the job up to 15 minutes
-//   node scripts/refresh.mjs 13f enrich             several jobs, in the order given
+//   node scripts/refresh.mjs 13f congress           several jobs, in the order given
 //
 // Options: --local  --dir=<folder>  --budget=<seconds per job>  --force  --runner=<name>
 
@@ -13,7 +13,6 @@ import { readFileSync } from 'node:fs';
 import { openStores } from '../src/lib/store.mjs';
 import { runNamedJob, JOBS } from '../src/jobs.mjs';
 import { activeManagers } from '../src/lib/config.mjs';
-import { validateUserAgent } from '../src/lib/sec.mjs';
 import { loadDotEnv } from './env.mjs';
 
 loadDotEnv();
@@ -32,14 +31,13 @@ function doctor() {
     lines.push(`${ok ? '  ok ' : required ? ' MISSING' : '  -- '} ${label}${detail ? ` — ${detail}` : ''}`);
     if (!ok && required) fatal += 1;
   };
-  try { validateUserAgent(env.SEC_USER_AGENT); check(true, 'SEC_USER_AGENT', 'set, includes a contact email'); } catch (err) { check(false, 'SEC_USER_AGENT', err.message); }
   if (target === 'api') {
     check(Boolean(env.NETLIFY_SITE_ID), 'NETLIFY_SITE_ID', env.NETLIFY_SITE_ID ? 'set' : 'needed to write to the live site (or use --local)');
     check(Boolean(env.NETLIFY_AUTH_TOKEN), 'NETLIFY_AUTH_TOKEN', env.NETLIFY_AUTH_TOKEN ? 'set' : 'needed to write to the live site (or use --local)');
   }
   check(Boolean(env.OPENFIGI_API_KEY), 'OPENFIGI_API_KEY', env.OPENFIGI_API_KEY ? 'set' : 'optional; without it ticker mapping is limited to about 250 securities a minute', false);
   check(Boolean(env.TWELVEDATA_API_KEY), 'TWELVEDATA_API_KEY', env.TWELVEDATA_API_KEY ? 'set' : 'optional; prices stay disconnected without it', false);
-  check(Boolean(env.FMP_API_KEY), 'FMP_API_KEY', env.FMP_API_KEY ? 'set' : 'optional; congressional trades show official House filings only without it', false);
+  check(Boolean(env.FMP_API_KEY), 'FMP_API_KEY', env.FMP_API_KEY ? 'set' : 'optional; adds Senate trades. House trades are read from the Clerk\'s own PDFs without a key', false);
   try { const m = activeManagers(); check(m.length > 0, 'config/managers.json', `${m.length} managers enabled`); } catch (err) { check(false, 'config/managers.json', err.message); }
   console.log(`Configuration (${target === 'local' ? 'local folder' : 'live site'}):\n${lines.join('\n')}`);
   return fatal;
@@ -68,8 +66,8 @@ async function main() {
     results[name] = { ok: res.ok ?? null, done: res.done ?? null, skipped: res.skipped ?? null, error: res.error ?? null, summary: res.summary ?? null, notes: res.notes ?? [] };
     if (res.ok === false) failed += 1;
     console.log(JSON.stringify(results[name], null, 2));
-    // A 403/429 from SEC means "stop": carrying on with the other SEC jobs would only prolong a block.
-    if (res.errorType === 'SecAccessError') { console.error('\nStopping: SEC asked this client to back off.'); break; }
+    // A refusal (403/429, a bot check) means "stop": carrying on with the other jobs would only prolong it.
+    if (res.errorType === 'SourceAccessError') { console.error('\nStopping: a data source asked this client to back off.'); break; }
   }
   return failed ? 1 : 0;
 }

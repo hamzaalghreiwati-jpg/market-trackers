@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mdyToIso, compactToIso, anyToIso, quarterLabel, prevQuarterEnd, filingDeadline, edgarAcceptanceToIso, weekdaysBetween, daysBetween, addDays } from '../src/lib/dates.mjs';
 import { canonTicker, cleanForm4Symbol, normCusip, prettyName, prettyPerson, secTicker } from '../src/lib/tickers.mjs';
-import { sicToSector } from '../src/lib/sectors.mjs';
 import { createLimiter, redact } from '../src/lib/http.mjs';
-import { validateUserAgent, createSecClient, secUrls, ConfigError } from '../src/lib/sec.mjs';
+import { createSourceClient, looksLikeChallenge, SourceAccessError, DEFAULT_USER_AGENT } from '../src/lib/source-client.mjs';
+import { links, pad10, accessionNoDashes, accessionDashes } from '../src/lib/links.mjs';
+import { decodeEntities, textOf, tableRows, toNumber } from '../src/lib/html.mjs';
 import { openStores, acquireLock } from '../src/lib/store.mjs';
 import { activeManagers } from '../src/lib/config.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -68,13 +69,6 @@ test('tickers: CUSIP padding and readable names', () => {
   assert.equal(prettyPerson('MCEXAMPLE PAT JR'), 'Pat McExample Jr');
 });
 
-test('sectors: SIC codes map to the expected groups', () => {
-  const cases = { 3571: 'Technology', 7372: 'Technology', 3674: 'Technology', 6021: 'Financials', 6331: 'Financials', 6324: 'Health care', 2834: 'Health care', 2911: 'Energy', 1311: 'Energy', 4911: 'Utilities', 6798: 'Real estate', 5961: 'Consumer discretionary', 3711: 'Consumer discretionary', 5331: 'Consumer staples', 2080: 'Consumer staples', 3721: 'Industrials', 2810: 'Materials', 4813: 'Communication', 4841: 'Communication', 3021: 'Consumer discretionary', 9995: 'Other' };
-  for (const [sic, sector] of Object.entries(cases)) assert.equal(sicToSector(sic), sector, `SIC ${sic}`);
-  assert.equal(sicToSector(null), null);
-  assert.equal(sicToSector('abc'), null);
-});
-
 test('http: limiter spaces request starts and caps concurrency', async () => {
   const schedule = createLimiter({ perSecond: 50, concurrency: 2 });
   const starts = [];
@@ -96,39 +90,62 @@ test('http: API keys are redacted from anything that is logged', () => {
   assert.equal(redact('https://x.test/a?token=abc&b=1'), 'https://x.test/a?token=***&b=1');
 });
 
-test('sec: a User-Agent with a real contact email is required', () => {
-  assert.throws(() => validateUserAgent(''), ConfigError);
-  assert.throws(() => validateUserAgent('My Tracker'), ConfigError);
-  assert.throws(() => validateUserAgent('Jane Doe jane@example.com'), ConfigError);
-  assert.equal(validateUserAgent(' Research Desk desk@realfirm.io '), 'Research Desk desk@realfirm.io');
+test('source client: the User-Agent names the project and nothing about its owner', () => {
+  assert.match(DEFAULT_USER_AGENT, /^PaperTrail\/\d/);
+  assert.ok(!/@|mailto|https?:/i.test(DEFAULT_USER_AGENT), 'no email address, link or name');
+  assert.equal(createSourceClient({ name: 'X' }).userAgent, DEFAULT_USER_AGENT);
 });
 
-test('sec: URLs follow the documented EDGAR patterns', () => {
-  assert.equal(secUrls.submissions(1067983), 'https://data.sec.gov/submissions/CIK0001067983.json');
-  assert.equal(secUrls.filingText('1067983', '0001193125-26-463399'), 'https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399.txt');
-  assert.equal(secUrls.dailyIndex('2026-12-01'), 'https://www.sec.gov/Archives/edgar/daily-index/2026/QTR4/master.20261201.idx');
-  assert.equal(secUrls.dailyIndex('2026-03-31', 'form'), 'https://www.sec.gov/Archives/edgar/daily-index/2026/QTR1/form.20260331.idx');
-  assert.equal(secUrls.companyConcept(320193, 'dei', 'EntityCommonStockSharesOutstanding'), 'https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/dei/EntityCommonStockSharesOutstanding.json');
-});
-
-test('sec: client sends the User-Agent, returns null on 404, stops on 403, retries on 429', async () => {
+test('source client: 404 is "not there", a refusal stops, a busy site is retried once and then stops', async () => {
   const seen = [];
-  let calls429 = 0;
+  let busy = 0;
   const fetchImpl = async (url, opts) => {
     seen.push({ url, ua: opts.headers['User-Agent'] });
     if (url.endsWith('/missing')) return new Response('nope', { status: 404 });
+    if (url.endsWith('/gone')) return new Response('gone', { status: 410 });
     if (url.endsWith('/blocked')) return new Response('denied', { status: 403 });
-    if (url.endsWith('/busy')) { calls429 += 1; return calls429 < 2 ? new Response('slow down', { status: 429, headers: { 'retry-after': '0' } }) : new Response('{"ok":true}', { status: 200 }); }
+    if (url.endsWith('/slow')) return new Response('slow down', { status: 429 });
+    if (url.endsWith('/flaky')) { busy += 1; return busy < 2 ? new Response('oops', { status: 502 }) : new Response('{"ok":true}', { status: 200 }); }
+    if (url.endsWith('/bytes')) return new Response(new Uint8Array([37, 80, 68, 70]), { status: 200 });
     return new Response('{"name":"X"}', { status: 200 });
   };
-  const sec = createSecClient({ userAgent: 'Desk desk@realfirm.io', perSecond: 9, fetchImpl });
-  assert.deepEqual(await sec.getJson('https://sec.test/ok'), { name: 'X' });
-  assert.equal(await sec.getJson('https://sec.test/missing'), null);
-  await assert.rejects(() => sec.getText('https://sec.test/blocked'), { name: 'SecAccessError' });
-  assert.deepEqual(await sec.getJson('https://sec.test/busy'), { ok: true });
-  assert.ok(seen.every((s) => s.ua === 'Desk desk@realfirm.io'));
-  assert.equal(sec.stats.notFound, 1);
-  assert.ok(sec.stats.retries >= 1);
+  const client = createSourceClient({ name: 'Example', perSecond: 50, fetchImpl });
+  assert.deepEqual(await client.getJson('https://source.test/ok'), { name: 'X' });
+  assert.equal(await client.getJson('https://source.test/missing'), null);
+  assert.equal(await client.getText('https://source.test/gone'), null);
+  assert.deepEqual(await client.getBytes('https://source.test/bytes'), new Uint8Array([37, 80, 68, 70]));
+  await assert.rejects(() => client.getText('https://source.test/blocked'), (e) => e instanceof SourceAccessError && e.status === 403 && /Example refused/.test(e.message));
+  await assert.rejects(() => client.getText('https://source.test/slow'), (e) => e instanceof SourceAccessError && e.status === 429);
+  assert.equal(seen.filter((s) => s.url.endsWith('/blocked')).length, 1, 'a refusal is not retried');
+  assert.equal(seen.filter((s) => s.url.endsWith('/slow')).length, 1, 'a request to slow down is not retried harder');
+  assert.deepEqual(await client.getJson('https://source.test/flaky'), { ok: true });
+  assert.ok(seen.every((s) => s.ua === DEFAULT_USER_AGENT));
+  assert.equal(client.stats.notFound, 2);
+  assert.ok(client.stats.retries >= 1);
+});
+
+test('source client: a bot-check page is a refusal, never something to get around', async () => {
+  const page = '<html><head><title>Just a moment...</title></head><body>Checking your browser before accessing the site.</body></html>';
+  assert.equal(looksLikeChallenge(page), true);
+  assert.equal(looksLikeChallenge('<html><body>' + 'x'.repeat(5000) + ' just a moment </body></html>'), false, 'a long real page that happens to contain the words is not a bot check');
+  const client = createSourceClient({ name: 'Example', perSecond: 50, fetchImpl: async () => new Response(page, { status: 200 }) });
+  await assert.rejects(() => client.getText('https://source.test/x'), SourceAccessError);
+});
+
+test('links: public pages the site points to, and the official filing page for checking', () => {
+  assert.equal(pad10(1067983), '0001067983');
+  assert.equal(accessionNoDashes('0001193125-26-463399'), '000119312526463399');
+  assert.equal(accessionDashes('000119312526463399'), '0001193125-26-463399');
+  assert.match(links.official.filingIndex('1067983', '0001193125-26-463399'), /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/1067983\/000119312526463399\//);
+});
+
+test('html helpers: entities, tables and numbers', () => {
+  assert.equal(decodeEntities('AT&amp;T &#8211; Q&#x26;A &nbsp;ok'), 'AT&T \u2013 Q&A  ok');
+  assert.equal(textOf('<b>Hello</b>  <i>wor&amp;ld</i>'), 'Hello wor&ld');
+  const rows = tableRows('<table id="t"><tr><th>A</th><th>B</th></tr><tr><td>1</td><td><a href="/x">two</a></td></tr></table>', { id: 't' });
+  assert.equal(rows.length, 2);
+  assert.equal(toNumber('$1,234.5'), 1234.5);
+  assert.equal(toNumber('n/a'), null);
 });
 
 test('store: memory and folder backends behave the same', async () => {

@@ -9,7 +9,7 @@ function median(nums) {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
-export function buildCongressFeed({ trades, filings = [], sectors = {}, sources, settings, now = new Date(), sample = false, notes = [] }) {
+export function buildCongressFeed({ trades, filings = [], sectors = {}, sources, settings, now = new Date(), sample = false, notes = [], coverage = null }) {
   const windowDays = settings.congress.windowDays;
   const today = isoDate(now);
   const from = addDays(today, -windowDays);
@@ -38,7 +38,7 @@ export function buildCongressFeed({ trades, filings = [], sectors = {}, sources,
     houseFilings: recentFilings.length,
     latestHouseFilingDate: recentFilings[0]?.filedDate ?? null,
   };
-  const head = { generatedAt, ...tag, window: { from, to: today, days: windowDays }, sources, stats, notes };
+  const head = { generatedAt, ...tag, window: { from, to: today, days: windowDays }, sources, stats, coverage, notes };
   return {
     feed: { ...head, rows, filings: recentFilings.slice(0, 1500) },
     summary: { ...head, latest: rows.slice(0, 8), latestFilings: recentFilings.slice(0, 6) },

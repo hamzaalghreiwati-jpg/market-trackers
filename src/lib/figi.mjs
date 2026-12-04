@@ -5,8 +5,8 @@
 // time of writing: 25 requests/minute with 10 jobs each without a key, 250
 // requests/minute with 100 jobs each with a (free) key.
 
-import { createLimiter, getJson, HttpError } from '../lib/http.mjs';
-import { canonTicker } from '../lib/tickers.mjs';
+import { createLimiter, getJson, HttpError } from './http.mjs';
+import { canonTicker } from './tickers.mjs';
 
 const ENDPOINT = 'https://api.openfigi.com/v3/mapping';
 const PREFERRED = ['Common Stock', 'Depositary Receipt', 'REIT', 'ETP', 'Partnership Shares', 'Unit', 'Closed-End Fund', 'Preference', 'Mutual Fund'];
