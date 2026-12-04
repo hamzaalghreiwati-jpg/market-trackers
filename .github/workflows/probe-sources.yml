@@ -23,12 +23,12 @@ jobs:
       - name: Publish the findings
         run: |
           set -e
-          mkdir -p /tmp/out && cp probe-out/probe.json /tmp/out/probe.json
+          mkdir -p /tmp/out && cp -r probe-out/. /tmp/out/ && rm -rf probe-out
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --orphan probe-results
           git rm -rf --quiet . || true
-          cp /tmp/out/probe.json probe.json
-          git add probe.json
+          cp -r /tmp/out/. .
+          git add -A
           git commit --quiet -m "Probe findings"
           git push --force origin probe-results
