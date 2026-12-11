@@ -176,7 +176,7 @@ function consensus(d, px) {
   const quotes = px?.quotes ?? null;
   const columns = [
     { key: 'stock', label: 'Stock', rowHeader: true, sort: (r) => r.t, render: (r) => ui.stockCell(r.t, r.name) },
-    { key: 'sector', label: 'Sector', cls: 'p3', sort: (r) => r.sector, render: (r) => r.sector },
+    d.consensus.some((r) => r.sector) ? { key: 'sector', label: 'Sector', cls: 'p3', sort: (r) => r.sector, render: (r) => r.sector } : null,
     { key: 'holders', label: 'Held by', num: true, sort: (r) => r.holders, render: (r) => `${r.holders} of ${d.coverage.filed}` },
     { key: 'buyers', label: 'Buyers', num: true, cls: 'p2', sort: (r) => r.buyers, render: (r) => ui.sideCount(r.buyers, 'up') },
     { key: 'sellers', label: 'Sellers', num: true, cls: 'p2', sort: (r) => r.sellers, render: (r) => ui.sideCount(r.sellers, 'down') },

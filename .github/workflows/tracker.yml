@@ -12,13 +12,13 @@ name: Tracker
 
 on:
   schedule:
-    # Daily at 10:23 UTC: after EDGAR has published the previous day's index and
-    # before US markets open. Off the hour, when GitHub's scheduler is less busy.
+    # Daily at 10:23 UTC: after the previous day's filings have been published
+    # and before US markets open. Off the hour, when GitHub's scheduler is less busy.
     - cron: '23 10 * * *'
   workflow_dispatch:
     inputs:
       jobs:
-        description: 'Jobs to run: all, or any of 13f form4 enrich congress prices (separated by spaces)'
+        description: 'Jobs to run: all, or any of 13f form4 congress prices (separated by spaces)'
         default: 'all'
       minutes:
         description: 'Time limit per job, in minutes (use 100 for the very first load)'
@@ -62,7 +62,6 @@ jobs:
     permissions:
       contents: write # to push the status summary to the tracker-status branch
     env:
-      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
       NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
       OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
@@ -79,9 +78,9 @@ jobs:
       - name: Check that the tracker is connected
         id: connect
         run: |
-          if [ -z "$SEC_USER_AGENT" ] || [ -z "$NETLIFY_SITE_ID" ] || [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+          if [ -z "$NETLIFY_SITE_ID" ] || [ -z "$NETLIFY_AUTH_TOKEN" ]; then
             echo "connected=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Tracker not connected yet::Add the repository secrets SEC_USER_AGENT, NETLIFY_SITE_ID and NETLIFY_AUTH_TOKEN (README, 'Keep it up to date') and this workflow will start refreshing the live site."
+            echo "::notice title=Tracker not connected yet::Add the repository secrets NETLIFY_SITE_ID and NETLIFY_AUTH_TOKEN (README, 'Keep it up to date') and this workflow will start refreshing the live site."
           else
             echo "connected=true" >> "$GITHUB_OUTPUT"
           fi

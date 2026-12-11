@@ -1,12 +1,13 @@
-// Congressional trading disclosures: trade-level rows when a data provider is
-// connected, plus the official index of House filings.
+// Congressional trading disclosures: trade-level rows read from the House
+// Clerk's own report PDFs (plus Senate trades when an optional key is set),
+// and the official index of House filings with what has been read from each.
 
 import { h, clear, append, external } from '../dom.js';
 import * as f from '../format.js';
 import { load } from '../data.js';
 import { replaceQuery } from '../router.js';
 import * as ui from '../ui.js';
-import { congressColumns, sectorOptions, memberPlace } from './shared.js';
+import { congressColumns, sectorOptions, hasSectors, memberPlace } from './shared.js';
 
 const SIDES = [['', 'All'], ['buy', 'Buys only'], ['sell', 'Sells only']];
 const CHAMBERS = [['', 'Both'], ['House', 'House'], ['Senate', 'Senate']];
@@ -16,8 +17,9 @@ function tradesSection(feed, route) {
   const rows = feed.rows ?? [];
   const w = feed.window;
   const q = route.query;
+  const sectors = hasSectors(rows); // the House reports carry no sector, so the filter appears only when rows have one
   const filter = {
-    side: q.get('side') ?? '', chamber: q.get('chamber') ?? '', sector: q.get('sector') ?? '', min: q.get('min') ?? '',
+    side: q.get('side') ?? '', chamber: q.get('chamber') ?? '', sector: sectors ? (q.get('sector') ?? '') : '', min: q.get('min') ?? '',
     from: q.get('from') ?? '', to: q.get('to') ?? '', find: q.get('find') ?? '',
   };
   const columns = congressColumns({ withAsset: true });
@@ -58,7 +60,7 @@ function tradesSection(feed, route) {
     append(clear(filtersBox), [
       ui.segmented({ label: 'Trade', value: filter.side, options: SIDES, onChange: (v) => { filter.side = v; apply(); } }),
       ui.segmented({ label: 'Chamber', value: filter.chamber, options: CHAMBERS, onChange: (v) => { filter.chamber = v; apply(); } }),
-      ui.selectField({ label: 'Sector', value: filter.sector, options: sectorOptions(rows), onChange: (v) => { filter.sector = v; apply(); } }),
+      sectors ? ui.selectField({ label: 'Sector', value: filter.sector, options: sectorOptions(rows), onChange: (v) => { filter.sector = v; apply(); } }) : null,
       ui.selectField({ label: 'Minimum amount', value: filter.min, options: MIN_AMOUNTS, onChange: (v) => { filter.min = v; apply(); } }),
       ui.inputField({ label: 'Disclosed from', type: 'date', value: filter.from, min: w.from, max: w.to, onChange: (v) => { filter.from = v; apply(); } }),
       ui.inputField({ label: 'Disclosed to', type: 'date', value: filter.to, min: w.from, max: w.to, onChange: (v) => { filter.to = v; apply(); } }),
@@ -78,7 +80,20 @@ function tradesSection(feed, route) {
     h('header', null, h('h2', null, 'Disclosed trades')),
     count,
     h('div', { class: 'panel' }, filtersBox, table.node,
-      h('p', { class: 'note' }, 'Amounts are the ranges members must report, not exact figures. "Held by" says whether the member, a spouse or a dependent child owns the asset. The delay is the time from the trade to its disclosure.')));
+      h('p', { class: 'note' }, 'Amounts are the ranges members must report, not exact figures. "Held by" says whether the member, a spouse or a dependent child owns the asset. The delay is the time from the trade to its disclosure. ',
+        'House trades are read by software from the PDF of each report, so a line that could not be read is flagged rather than guessed; the report link opens the original for checking.')));
+}
+
+/** What the tracker could read from one House report, in words. */
+function readText(read) {
+  switch (read?.status) {
+    case 'read': return read.count === 1 ? '1 trade read' : `${f.whole(read.count ?? 0)} trades read`;
+    case 'partial': return `${f.whole(read.count ?? 0)} read, report only partly readable`;
+    case 'scanned': return 'Scanned paper copy, not read';
+    case 'unreadable': return 'Could not be read, see the original';
+    case 'pending': return 'Not read yet';
+    default: return null;
+  }
 }
 
 function filingsSection(feed) {
@@ -90,8 +105,9 @@ function filingsSection(feed) {
     columns: [
       { key: 'filed', label: 'Filed', first: 'desc', sort: (r) => r.filedDate, render: (r) => h('span', { class: 'nowrap' }, f.date(r.filedDate)) },
       { key: 'member', label: 'Member', rowHeader: true, sort: (r) => r.member, render: (r) => h('div', { class: 'cell-main' }, h('span', { class: 't' }, r.member), h('span', { class: 's' }, memberPlace(r))) },
+      filings.some((r) => r.read) ? { key: 'read', label: 'Trades read', cls: 'p2', sort: (r) => r.read?.count ?? -1, render: (r) => readText(r.read) } : null,
       { key: 'doc', label: 'Report', render: (r) => (r.url ? external(r.url, 'Open the filed report (PDF)') : h('span', { class: 'muted' }, feed.sample ? 'Sample' : f.DASH)) },
-    ],
+    ].filter(Boolean),
   });
   return ui.section('House filings on record', {
     sub: 'The official index of periodic transaction reports published by the Clerk of the House. Each link opens the report as filed.',
@@ -147,7 +163,7 @@ export async function render(route) {
         { label: 'Members', value: f.whole(s.members), sub: 'with at least one trade' },
       ])) : null,
       hasTrades ? tradesSection(feed, route) : h('div', { class: 'section panel' },
-        ui.emptyState('Trade-level data is not connected.', 'The official House index below lists who filed and when; the trades themselves are inside each PDF. Connecting a data provider adds them here (see the README).')),
+        ui.emptyState('No trades have been read yet.', 'The tracker reads the House Clerk\'s reports a few at a time, newest first, and each trade appears here as its report is read. The list of filings below is already complete.')),
       filingsSection(feed),
       h('p', { class: 'section muted small' }, 'Federal law limits how these reports may be used: not for any unlawful purpose, not for commercial purposes other than news reporting, not to set credit ratings and not to solicit money. See the notes under "About the data".')),
   };

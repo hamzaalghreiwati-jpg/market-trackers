@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { zipSync, strToU8 } from 'fflate';
 import { parsePtrPages, extractPdfPages, ptrRows, isElectronicDocId, PTR_PARSER_VERSION } from '../src/congress/providers/house-ptr.mjs';
 import { normalizeTrade } from '../src/congress/normalize.mjs';
-import { runCongress, houseCoverage } from '../src/congress/job.mjs';
+import { runCongress, houseCoverage, coverageNotes } from '../src/congress/job.mjs';
 import { SourceAccessError } from '../src/lib/source-client.mjs';
 import { settings } from '../src/lib/config.mjs';
 import { openStores } from '../src/lib/store.mjs';
@@ -328,4 +328,18 @@ test('house coverage: everything filed after the newest unread report is complet
   const ptr = { 20000001: { status: 'ok', tries: 1, parser: PTR_PARSER_VERSION }, 20000002: { status: 'failed', tries: 3, parser: PTR_PARSER_VERSION } };
   const c = houseCoverage([f('20000001', '2026-12-03'), f('20000002', '2026-12-02'), f('20000003', '2026-12-01'), f('10000004', '2026-12-01'), f('20000005', '2026-01-01')], ptr, '2026-11-01');
   assert.deepEqual(c, { filings: 4, electronic: 3, scanned: 1, read: 1, partial: 0, unreadable: 1, pending: 1, completeFrom: '2026-12-01' });
+});
+
+test('coverage notes: say what is waiting, unreadable, partly readable and scanned, in the singular and the plural', () => {
+  assert.deepEqual(coverageNotes(null), []);
+  assert.deepEqual(coverageNotes({ filings: 4, electronic: 4, scanned: 0, read: 4, partial: 0, unreadable: 0, pending: 0, completeFrom: '2026-08-05' }), []);
+  const one = coverageNotes({ filings: 8, electronic: 5, scanned: 1, read: 2, partial: 1, unreadable: 1, pending: 2, completeFrom: '2026-12-01' });
+  assert.equal(one.length, 4);
+  assert.match(one[0], /^House reports: 2 of 5 electronic reports read so far, newest first\..*filed after 2026-12-01 is included/);
+  assert.equal(one[1], '1 House report could not be read automatically. It is listed below with a link to the original.');
+  assert.equal(one[2], '1 House report was only partly readable, so some of its trades may be missing. Check the original.');
+  assert.equal(one[3], '1 House filing is a scanned paper copy. It is listed with a link to the original but its trades are not read.');
+  const many = coverageNotes({ filings: 9, electronic: 9, scanned: 0, read: 6, partial: 3, unreadable: 3, pending: 0, completeFrom: '2026-08-05' });
+  assert.equal(many[0], '3 House reports could not be read automatically. They are listed below with a link to the original.');
+  assert.equal(many[1], '3 House reports were only partly readable, so some of their trades may be missing. Check the original.');
 });

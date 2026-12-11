@@ -64,6 +64,23 @@ export function houseCoverage(filings, ptr, from) {
   return out;
 }
 
+/** The plain-language notes that go with a coverage summary (shown on the Congress page). */
+export function coverageNotes(coverage) {
+  const notes = [];
+  if (!coverage) return notes;
+  if (coverage.pending) notes.push(`House reports: ${coverage.read} of ${coverage.electronic} electronic reports read so far, newest first. The rest are read a few at a time; every report filed after ${coverage.completeFrom} is included.`);
+  if (coverage.unreadable) notes.push(coverage.unreadable === 1
+    ? '1 House report could not be read automatically. It is listed below with a link to the original.'
+    : `${coverage.unreadable} House reports could not be read automatically. They are listed below with a link to the original.`);
+  if (coverage.partial) notes.push(coverage.partial === 1
+    ? '1 House report was only partly readable, so some of its trades may be missing. Check the original.'
+    : `${coverage.partial} House reports were only partly readable, so some of their trades may be missing. Check the original.`);
+  if (coverage.scanned) notes.push(coverage.scanned === 1
+    ? '1 House filing is a scanned paper copy. It is listed with a link to the original but its trades are not read.'
+    : `${coverage.scanned} House filings are scanned paper copies. They are listed with a link to the original but their trades are not read.`);
+  return notes;
+}
+
 export async function runCongress(ctx, { fetchImpl = fetch, force = false, client = null, readPdf = defaultRead } = {}) {
   const { internal, pub, settings, env, note, log } = ctx;
   const state = (await internal.getJSON(STATE_KEY)) ?? {};
@@ -190,14 +207,7 @@ export async function runCongress(ctx, { fetchImpl = fetch, force = false, clien
   for (const id of Object.keys(house.ptr)) if (!inIndex.has(id)) { delete house.ptr[id]; dirty = true; }
 
   const coverage = houseOn || house.filings.length ? houseCoverage(house.filings, house.ptr, from) : null;
-  if (coverage && houseOn) {
-    if (coverage.pending) say(`House reports: ${coverage.read} of ${coverage.electronic} electronic reports read so far, newest first. The rest are read a few at a time; every report filed after ${coverage.completeFrom} is included.`);
-    if (coverage.unreadable) say(`${coverage.unreadable} House report${coverage.unreadable === 1 ? '' : 's'} could not be read automatically. They are listed below with a link to the original.`);
-    if (coverage.partial) say(`${coverage.partial} House report${coverage.partial === 1 ? ' was' : 's were'} only partly readable, so some of its trades may be missing. Check the original.`);
-    if (coverage.scanned) say(coverage.scanned === 1
-      ? '1 House filing is a scanned paper copy. It is listed with a link to the original but its trades are not read.'
-      : `${coverage.scanned} House filings are scanned paper copies. They are listed with a link to the original but their trades are not read.`);
-  }
+  if (coverage && houseOn) for (const n of coverageNotes(coverage)) say(n);
 
   if (dirty || readNow) await internal.setJSON(STATE_KEY, state);
 

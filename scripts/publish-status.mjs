@@ -23,8 +23,8 @@ const out = flags.out ?? 'tracker-status';
 
 // Hours a job may go without a complete run before it counts as late.
 // Keep in step with MAX_AGE_HOURS in public/assets/js/data.js.
-const MAX_AGE_HOURS = { '13f': 9 * 24, form4: 4 * 24, congress: 2 * 24, prices: 4 * 24, enrich: 4 * 24 };
-const LABELS = { '13f': 'Institutional holdings (13F)', form4: 'Insider trades (Form 4)', congress: 'Congressional trades', enrich: 'Company details', prices: 'Prices' };
+const MAX_AGE_HOURS = { '13f': 9 * 24, form4: 4 * 24, congress: 2 * 24, prices: 4 * 24 };
+const LABELS = { '13f': 'Institutional holdings (13F)', form4: 'Insider trades (Form 4)', congress: 'Congressional trades', prices: 'Prices' };
 
 export function jobState(status, job, now = Date.now()) {
   if (!status) return 'never';
@@ -48,7 +48,7 @@ export function buildStatus({ statuses, managersDoc, form4, congress, prices, co
     if (state === 'failing') attention.push(`${LABELS[job]}: failing ${jobs[job].consecutiveFailures} runs in a row. Last error: ${s.error ?? 'unknown'}`);
     else if (state === 'late') attention.push(`${LABELS[job]}: no complete run since ${s.lastCompleteAt}.`);
     else if (state === 'never' && (job !== 'prices' && job !== 'congress')) attention.push(`${LABELS[job]}: has never run.`);
-    if (s?.errorType === 'SecAccessError') attention.push(`${LABELS[job]}: SEC refused or throttled the request. Do not raise the request rate; check SEC_USER_AGENT.`);
+    if (s?.errorType === 'SourceAccessError') attention.push(`${LABELS[job]}: the source refused or throttled the request. Do not raise the request rate or try to get around it; the run log says which source.`);
   }
 
   const data = {};
@@ -72,7 +72,7 @@ export function buildStatus({ statuses, managersDoc, form4, congress, prices, co
     data.form4 = { window: form4.window, daysDone: form4.coverage?.daysDone ?? null, daysTotal: form4.coverage?.daysTotal ?? null, latestFiledDate: form4.stats?.latestFiledDate ?? null, trades: form4.stats?.filings ?? null, clusters: form4.clusterCount ?? null };
   }
   if (congress) {
-    data.congress = { trades: congress.stats?.trades ?? 0, houseFilings: congress.stats?.houseFilings ?? 0, latestDisclosedDate: congress.stats?.latestDisclosedDate ?? null, sources: congress.sources ?? null, notes: congress.notes ?? [] };
+    data.congress = { trades: congress.stats?.trades ?? 0, houseFilings: congress.stats?.houseFilings ?? 0, latestDisclosedDate: congress.stats?.latestDisclosedDate ?? null, houseReports: congress.coverage ?? null, sources: congress.sources ?? null, notes: congress.notes ?? [] };
   }
   if (prices) data.prices = { source: prices.source ?? null, tickers: Object.keys(prices.quotes ?? {}).length, generatedAt: prices.generatedAt ?? null };
 
@@ -110,6 +110,8 @@ export function toMarkdown(st) {
   } else lines.push('- 13F: nothing published yet.');
   lines.push(d.form4 ? `- Form 4: ${d.form4.trades} trades, ${d.form4.daysDone} of ${d.form4.daysTotal} filing days loaded; newest filing ${d.form4.latestFiledDate ?? 'unknown'}.` : '- Form 4: nothing published yet.');
   lines.push(d.congress ? `- Congress: ${d.congress.trades} trades, ${d.congress.houseFilings} House filings; newest disclosure ${d.congress.latestDisclosedDate ?? 'unknown'}.` : '- Congress: nothing published yet.');
+  const hr = d.congress?.houseReports;
+  if (hr) lines.push(`  - House reports: ${hr.read} of ${hr.electronic} electronic reports read (${hr.pending} waiting, ${hr.unreadable} unreadable, ${hr.partial} partly readable); ${hr.scanned} scanned paper filings are listed only.`);
   lines.push(d.prices ? `- Prices: ${d.prices.tickers} quotes from ${d.prices.source?.label ?? 'the provider'}, snapshot ${d.prices.generatedAt}.` : '- Prices: no snapshot (no price key, or not run yet).');
   lines.push('', `Managers in config/managers.json: ${st.config.managersEnabled} enabled, ${st.config.managersDisabled} switched off.`, '');
   return lines.join('\n');

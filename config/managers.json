@@ -1,5 +1,5 @@
 {
-  "about": "Institutional managers whose Form 13F filings are tracked. To add one, append an entry with its SEC CIK number (find it at https://www.sec.gov/search-filings/cik-lookup). To remove one, delete its entry or set \"enabled\": false. \"label\" is only the display name; the legal name is read from EDGAR on every refresh. See README, section 'Add or remove managers'.",
+  "about": "Institutional managers whose Form 13F filings are tracked. To add one, append an entry with its CIK number (the number at the end of the manager's page address on https://13f.info). To remove one, delete its entry or set \"enabled\": false. \"label\" is only the display name; the legal name is read from 13f.info on every refresh. See README, section 'Add or remove managers'.",
   "verified": "Every CIK below was checked against data.sec.gov on 2026-12-03 (EDGAR name shown in 'edgarName').",
   "managers": [
     { "cik": 1067983, "label": "Berkshire Hathaway", "edgarName": "BERKSHIRE HATHAWAY INC" },

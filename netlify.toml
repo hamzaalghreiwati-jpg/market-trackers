@@ -38,9 +38,11 @@
 [functions."refresh-form4"]
   schedule = "*/10 0-3,10-23 * * *"
 
-# Congressional disclosures: every four hours.
+# Congressional disclosures: House trades are read from each filing's PDF, a
+# few per run, newest first. Every 10 minutes until the window is read; a run
+# with nothing new to read ends at once without a request.
 [functions."refresh-congress"]
-  schedule = "7 */4 * * *"
+  schedule = "*/10 * * * *"
 
 # Price snapshot for the most widely held stocks: weekdays during US market hours.
 [functions."refresh-prices"]
