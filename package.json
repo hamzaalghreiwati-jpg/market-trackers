@@ -18,6 +18,7 @@
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
     "fast-xml-parser": "^5.12.1",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.3",
+    "unpdf": "^2.2.3"
   }
 }

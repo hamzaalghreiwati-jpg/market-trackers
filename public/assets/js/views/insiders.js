@@ -1,12 +1,13 @@
-// Insider activity feed: open-market purchases and sales from Form 4,
-// with filters and cluster buying highlighted.
+// Insider activity feed: open-market purchases and sales from Form 4 filings
+// (read from Dataroma, credited on the page), with filters and cluster buying
+// highlighted.
 
-import { h, clear, append } from '../dom.js';
+import { h, clear, append, external } from '../dom.js';
 import * as f from '../format.js';
 import { load } from '../data.js';
 import { replaceQuery } from '../router.js';
 import * as ui from '../ui.js';
-import { expandFeed, insiderColumns, clusterIndex, sideOf, sectorOptions, MIN_VALUES, ROLES } from './shared.js';
+import { expandFeed, insiderColumns, clusterIndex, sideOf, sectorOptions, hasSectors, MIN_VALUES, ROLES } from './shared.js';
 
 const SIDES = [['', 'All'], ['buy', 'Buys only'], ['sell', 'Sells only']];
 
@@ -25,12 +26,19 @@ export async function render(route) {
   const s = feed.stats;
   const inCluster = clusterIndex(feed.clusters);
   const q = route.query;
+  const sectors = hasSectors(rows);
+  const hasPlans = rows.some((r) => r.plan); // the free source does not say whether a sale was planned in advance
+  const src = feed.source ?? null;
+  // What the free source leaves out is said on the page, next to the figures it affects.
+  const sizeLimit = src && (src.minBuyAmount > 0 || src.minSaleAmount > 0)
+    ? `${src.minBuyAmount > 0 ? `Purchases of ${f.money(src.minBuyAmount)} or more` : 'Purchases of any size'} and ${src.minSaleAmount > 0 ? `sales of ${f.money(src.minSaleAmount)} or more on a single line` : 'sales of any size'} are collected. ${src.minSaleAmount > 0 ? 'Smaller sales are not, so the sales figures are a floor, not a full count. ' : ''}`
+    : '';
   const filter = {
-    side: q.get('side') ?? '', role: q.get('role') ?? '', sector: q.get('sector') ?? '', min: q.get('min') ?? '',
+    side: q.get('side') ?? '', role: q.get('role') ?? '', sector: sectors ? (q.get('sector') ?? '') : '', min: q.get('min') ?? '',
     from: q.get('from') ?? '', to: q.get('to') ?? '', find: q.get('find') ?? '', cluster: q.get('cluster') === '1',
   };
 
-  const columns = insiderColumns({ withCompany: true, inCluster });
+  const columns = insiderColumns({ withCompany: true, inCluster, rows });
   const filtered = () => {
     const needle = filter.find.toLowerCase();
     const min = Number(filter.min) || 0;
@@ -83,7 +91,7 @@ export async function render(route) {
     append(clear(filtersBox), [
       ui.segmented({ label: 'Trade', value: filter.side, options: SIDES, onChange: (v) => { filter.side = v; apply(); } }),
       ui.selectField({ label: 'Role', value: filter.role, options: [['', 'All roles'], ...ROLES.map((r) => [r, r])], onChange: (v) => { filter.role = v; apply(); } }),
-      ui.selectField({ label: 'Sector', value: filter.sector, options: sectorOptions(rows), onChange: (v) => { filter.sector = v; apply(); } }),
+      sectors ? ui.selectField({ label: 'Sector', value: filter.sector, options: sectorOptions(rows), onChange: (v) => { filter.sector = v; apply(); } }) : null,
       ui.selectField({ label: 'Minimum value', value: filter.min, options: MIN_VALUES, onChange: (v) => { filter.min = v; apply(); } }),
       ui.inputField({ label: 'Filed from', type: 'date', value: filter.from, min: w.from, max: w.to, onChange: (v) => { filter.from = v; apply(); } }),
       ui.inputField({ label: 'Filed to', type: 'date', value: filter.to, min: w.from, max: w.to, onChange: (v) => { filter.to = v; apply(); } }),
@@ -133,9 +141,12 @@ export async function render(route) {
     h('header', null, h('h2', null, 'All trades')),
     count,
     h('div', { class: 'panel' }, filtersBox, table.node,
-      h('p', { class: 'note' }, 'Trade price and value come from the filing. Rows with a bar on the left belong to a cluster. A sale under a ', ui.term('plan', '10b5-1 plan'), ' was scheduled in advance. ',
+      h('p', { class: 'note' }, 'Trade price and value come from the filing. Rows with a bar on the left belong to a cluster. ',
+        hasPlans ? ['A sale under a ', ui.term('plan', '10b5-1 plan'), ' was scheduled in advance. '] : null,
         feed.truncated ? 'Only the largest trades are kept in this feed because of its size. ' : '',
-        'Amended filings are listed but left out of the totals and clusters.')));
+        'Amended filings are listed but left out of the totals and clusters.'),
+      src ? h('p', { class: 'note' }, 'Trades are read from ', external(src.url, src.name), ', which republishes Form 4 filings as they are filed; this site credits it and links to it. ',
+        sizeLimit, 'Each trade links to the official filing page, where the original can be checked. Company sector and share of the company held are not available from this source.') : null));
 
   return {
     title: 'Insider trades',
@@ -146,13 +157,14 @@ export async function render(route) {
         ['Trades dated', 'shown per row'],
         ['Typical delay', `${f.days(s.medianLagDays ?? 0)} from trade to filing`],
         ['Filing days loaded', `${feed.coverage.daysDone} of ${feed.coverage.daysTotal}`],
+        src ? ['Source', external(src.url, src.name)] : null,
         ui.updatedPair('form4', feed),
       ]),
       warnings.length ? h('div', { class: 'section stack' }, warnings) : null,
       h('div', { class: 'section' }, ui.tiles([
         { label: 'Trades filed', value: f.whole(s.filings), sub: `in the last ${w.days} days` },
         { label: 'Buys', value: ui.sideCount(s.buys, 'up'), sub: `${f.money(s.buyValue)} in total` },
-        { label: 'Sells', value: ui.sideCount(s.sells, 'down'), sub: `${f.money(s.sellValue)} in total` },
+        { label: 'Sells', value: ui.sideCount(s.sells, 'down'), sub: `${f.money(s.sellValue)} in total${src?.minSaleAmount > 0 ? `, lines of ${f.money(src.minSaleAmount)}+` : ''}` },
         { label: h('span', null, ui.term('cluster', 'Clusters')), value: f.whole(clusters.length), sub: `${w.clusterMinInsiders}+ insiders buying within ${w.clusterWindowDays} days` },
       ])),
       ui.section('Cluster buying', {

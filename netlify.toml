@@ -31,18 +31,18 @@
 [functions."refresh-13f-weekly"]
   schedule = "*/15 7 * * 1"
 
-# Form 4: EDGAR publishes each day's index overnight (US Eastern time), so the
-# previous business day is read Tuesday to Saturday, 09:00-13:50 UTC.
+# Form 4: insiders file on weekdays between 6 am and 10 pm New York time. A run
+# every 10 minutes across that span; the job starts a new read of the source
+# only every 20 minutes (every 4 hours at night and at weekends), so most runs
+# end at once and a read that needs several runs gets them.
 [functions."refresh-form4"]
-  schedule = "*/10 9-13 * * 2-6"
+  schedule = "*/10 0-3,10-23 * * *"
 
-# Tickers, sectors and share counts for the stocks in the filings.
-[functions."refresh-enrich"]
-  schedule = "*/10 5-6 * * *"
-
-# Congressional disclosures: every four hours.
+# Congressional disclosures: House trades are read from each filing's PDF, a
+# few per run, newest first. Every 10 minutes until the window is read; a run
+# with nothing new to read ends at once without a request.
 [functions."refresh-congress"]
-  schedule = "7 */4 * * *"
+  schedule = "*/10 * * * *"
 
 # Price snapshot for the most widely held stocks: weekdays during US market hours.
 [functions."refresh-prices"]

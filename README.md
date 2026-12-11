@@ -3,7 +3,9 @@
 A website that shows what large institutional investors, corporate insiders and
 members of Congress have disclosed buying and selling, and says plainly how old
 each disclosure is. It runs on Netlify: a static site, scheduled functions that
-refresh the data from SEC EDGAR, and Netlify Blobs as the cache.
+refresh the data from free public websites that need no key, no sign-up and no
+contact details (13f.info, Dataroma and the House Clerk), and Netlify Blobs as
+the cache.
 
 For research and education only. Not financial advice. The site describes
 filings; it makes no recommendations and no predictions.
@@ -26,10 +28,10 @@ filings; it makes no recommendations and no predictions.
 | Page | What it shows |
 | --- | --- |
 | Dashboard | How current each data set is, most bought, most sold, largest new positions, stocks held by the most investors, insider cluster buying, latest congressional trades |
-| Investors | The tracked managers, and for each one its latest 13F: top holdings, every position labelled NEW, ADDED, REDUCED, SOLD OUT or UNCHANGED against the previous quarter, concentration, sectors, and a link to the filing on EDGAR |
+| Investors | The tracked managers, and for each one its latest 13F: top holdings, every position labelled NEW, ADDED, REDUCED, SOLD OUT or UNCHANGED against the previous quarter, concentration, and links to the filing on 13f.info and to its official page |
 | Stocks | Stocks held by two or more tracked investors; each stock page has the price with its timestamp, a one-year chart, the tracked holders, recent insider trades and congressional trades |
-| Insiders | Open-market purchases and sales from Form 4 in the last 30 days; sort and filter by buy or sell, size, company, role, sector and date; cluster buying highlighted |
-| Congress | Disclosed trades with the same filters, and the official index of House filings |
+| Insiders | Open-market purchases and sales from Form 4 in the last 30 days; sort and filter by buy or sell, size, company, role and date; cluster buying highlighted; each trade links to the official filing page |
+| Congress | House trades read from the Clerk's own report PDFs with the same filters, and the official index of House filings with what was read from each |
 | About the data | Sources, limits, refresh status of every job, and a glossary |
 
 Every section shows the period its data describes, when it was filed and when
@@ -57,21 +59,23 @@ are the real default list, but their sample portfolios are invented.
    `netlify/functions`). The first deploy already works and shows sample data.
 
 2. **Set the environment variables** (project configuration, *Environment
-   variables*). Only the first one is required.
+   variables*). None is required: the 13F, insider and House data come from
+   sites that need no key, no sign-up and no contact details, and nothing about
+   you is sent to them. These are optional:
 
    | Variable | Needed for | Where to get it |
    | --- | --- | --- |
-   | `SEC_USER_AGENT` | Everything from SEC. Required. | You write it: your name or company and an email address you read, for example `Jane Doe jane@yourdomain.com`. SEC asks every automated client to identify itself this way. |
    | `OPENFIGI_API_KEY` | Matching securities to tickers quickly | Free at https://www.openfigi.com/api. Without it the first 13F load is slow (about 250 securities a minute). |
    | `TWELVEDATA_API_KEY` | Prices and the one-year chart | https://twelvedata.com (free Basic plan). Without it, price sections say that no feed is connected. |
-   | `FMP_API_KEY` | Trade-level congressional data, including the Senate | https://financialmodelingprep.com. Without it the Congress page lists the official House filings only. |
+   | `FMP_API_KEY` | Senate trades | https://financialmodelingprep.com. Without it the Congress page shows House trades only, read from the Clerk's own reports. |
 
    Keys stay on the server. Nothing in `public/` contains a key or calls a data
    provider; the page only talks to `/api/*` on its own address.
 
 3. **Make it private.** The free price-data plans are licensed for personal
-   use, not for showing prices to the public, and federal law restricts
-   commercial use of congressional disclosure reports (see
+   use, not for showing prices to the public; Dataroma's terms do not allow its
+   data to be republished; and federal law restricts commercial use of
+   congressional disclosure reports (see
    [Data sources and their terms](#data-sources-and-their-terms)). Two ways:
 
    - *Inside another app of yours* (recommended if you have one with logins):
@@ -81,11 +85,13 @@ are the real default list, but their sample portfolios are invented.
    - *On its own*: use Netlify's own access controls for the project. Do not
      combine this with the first way; a frame cannot log in to Netlify.
 
-4. **Load the data for the first time.** A first load reads about 30 days of
-   Form 4 filings (roughly 25,000 requests, an hour and a half at the polite
-   rate used here) and two quarters of 13F filings for each manager. The
-   Netlify schedule would get there in 30-second slices over several days.
-   Do it in one go instead, either way:
+4. **Load the data for the first time.** A first load reads two quarters of
+   13F filings for each manager (a few requests each), about 30 days of
+   insider trades (a hundred rows to a page) and the House Clerk's index, then
+   the House reports one PDF at a time, newest first. Everything is requested
+   about once a second, so it takes a while: the Netlify schedule does it in
+   30-second slices, and the Congress page fills in over many runs. Do it in
+   one go instead, either way:
 
    - From GitHub: set up the tracker (next section), then run the *Tracker*
      workflow by hand with *minutes* set to `100`.
@@ -180,13 +186,14 @@ To connect the workflow, add these repository secrets in GitHub (*Settings*,
 
 | Secret | Value |
 | --- | --- |
-| `SEC_USER_AGENT` | Same value as on Netlify |
 | `NETLIFY_SITE_ID` | The project ID shown in the Netlify project's general settings |
 | `NETLIFY_AUTH_TOKEN` | A personal access token from your Netlify user settings (*Applications*, *Personal access tokens*) |
 | `OPENFIGI_API_KEY`, `TWELVEDATA_API_KEY`, `FMP_API_KEY` | Optional, same as on Netlify |
 
-Until those three required secrets exist the workflow only runs the tests and
-prints a notice; it does not fail. GitHub can pause scheduled workflows in a
+Until those two required secrets exist the workflow only runs the tests and
+prints a notice; it does not fail. The Netlify scheduled functions need none of
+this and keep the data current on their own; the workflow is there to finish
+first loads and backlogs in one run and to write the status summary. GitHub can pause scheduled workflows in a
 public repository that has had no activity for 60 days; it emails you first,
 and one click re-enables them.
 
@@ -196,18 +203,17 @@ Times are UTC; Netlify cron is always UTC. Dubai is UTC+4.
 
 | Job | What it does | When (UTC) | Dubai time |
 | --- | --- | --- | --- |
-| `13f` | Checks each tracked manager for new 13F filings, then rebuilds the quarter-over-quarter comparison | Every 10 minutes from 07:00 to 09:59 on the 10th to the 28th of February, May, August and November (the weeks around each 45-day deadline), plus Mondays 07:00 to 07:45 all year | 11:00 to 13:59; Mondays 11:00 to 11:45 |
-| `form4` | Reads the previous business day's Form 4 filings from EDGAR's daily index | Tuesday to Saturday, every 10 minutes from 09:00 to 13:50 | 13:00 to 17:50 |
-| `enrich` | Looks up tickers, sectors and share counts for the stocks in the filings | Daily, every 10 minutes from 05:00 to 06:50 | 09:00 to 10:50 |
-| `congress` | Reads congressional disclosures | Every 4 hours, at 7 minutes past | Every 4 hours |
-| `prices` | Refreshes quotes for the 40 most widely held stocks, seven per run to stay inside the free plan's per-minute limit, so each quote is renewed about every 90 minutes and shows its own time | Weekdays, every 15 minutes from 13:00 to 21:45 | 17:00 to 01:45 |
-| Tracker workflow | Runs all five jobs with a long time limit | Daily at 10:23 | 14:23 |
+| `13f` | Checks each tracked manager's page on 13f.info for new filings, then rebuilds the quarter-over-quarter comparison | Every 10 minutes from 07:00 to 09:59 on the 10th to the 28th of February, May, August and November (the weeks around each 45-day deadline), plus Mondays 07:00 to 07:45 all year | 11:00 to 13:59; Mondays 11:00 to 11:45 |
+| `form4` | Reads the last 30 days of purchases and larger sales from Dataroma. A short look back at the newest filings starts every 20 minutes during US filing hours (every 4 hours at night and at weekends), and once a day it re-reads the whole window. A read takes several runs; runs in between continue it or end at once without a request | Every 10 minutes from 00:00 to 03:59 and from 10:00 to 23:59 | 14:00 to 07:59 |
+| `congress` | Refreshes the House Clerk's index of filings every 11 hours, and reads the reports' PDFs a few at a time, newest first, until the 120-day window is covered. A run with nothing new to read ends at once without a request | Every 10 minutes | Every 10 minutes |
+| `prices` | Refreshes quotes for the 40 most widely held stocks, seven per run to stay inside the free plan's per-minute limit, so each quote is renewed about every 90 minutes and shows its own time. Needs a price key | Weekdays, every 15 minutes from 13:00 to 21:45 | 17:00 to 01:45 |
+| Tracker workflow | Runs all four jobs with a long time limit | Daily at 10:23 | 14:23 |
 
 13F deadlines fall 45 days after each quarter ends: about 14 February,
 15 May, 14 August and 14 November, moved to the next business day when they
 land on a weekend. Change any schedule in `netlify.toml`; windows and limits
-(30 days of Form 4, cluster rule, how many stocks get a quote) are in
-`config/settings.json`.
+(30 days of insider trades, the smallest sale collected, cluster rule, the
+House window, how many stocks get a quote) are in `config/settings.json`.
 
 To run a job by hand: `npm run refresh -- 13f` (add `--force` to ignore
 "checked recently", `--local` to write to `./.data` for local preview instead
@@ -221,15 +227,15 @@ The list is `config/managers.json`. Each entry is one line:
 { "cik": "1067983", "label": "Berkshire Hathaway", "edgarName": "BERKSHIRE HATHAWAY INC" }
 ```
 
-- **Add:** look the manager up at https://www.sec.gov/search-filings/cik-lookup,
-  copy its CIK number, and check its filing list contains `13F-HR`. Some
+- **Add:** find the manager on https://13f.info (the number at the end of its
+  page address is its CIK), and check its filing list contains `13F-HR`. Some
   managers file only a notice (`13F-NT`) because a parent files for them; use
   the entity that files `13F-HR`. Add a line with the CIK and the name you want
   shown. `edgarName` and `note` are optional.
 - **Remove:** delete the line, or keep it and add `"enabled": false`.
 - **Check:** `npm run doctor` validates the file. Commit the change; Netlify
   redeploys and the next `13f` run picks up the new list. To see it sooner run
-  the Tracker workflow with jobs `13f enrich`.
+  the Tracker workflow with jobs `13f`.
 
 The default list has 20 managers enabled and four more switched off as
 examples. Every CIK in it was checked against EDGAR on 3 December 2026. Two
@@ -241,12 +247,20 @@ and Greenlight is tracked under DME Capital Management (CIK 1489933).
 
 | Source | Used for | Terms that matter |
 | --- | --- | --- |
-| SEC EDGAR (`data.sec.gov`, `www.sec.gov`) | 13F holdings, Form 4 trades, tickers, industry codes, share counts | Public data. SEC's fair-access policy: identify yourself with a `User-Agent` that includes a contact email, and stay at or below 10 requests a second. This project sends 5 a second and stops on a 403 or 429 instead of retrying harder. |
+| 13f.info (`13f.info`) | 13F holdings: one page per manager (its list of filings) and the data feed behind each filing's page | Free, no sign-up. It republishes the filings that managers send to the SEC. Its `robots.txt` disallows only `/search` and `/form-d?`, which this project never requests. **No terms of use for it are recorded here** (see [Not verified](#not-verified)): read them before relying on it or sharing the site. About one request a second; the site is credited and linked on every page that shows its data. |
+| Dataroma (`www.dataroma.com`) | Form 4 open-market purchases and sales, from its real-time insider pages | Free, no sign-up. Its terms of service allow small portions of its content to be used with credit and a link to the page the data came from, and forbid republishing or reselling it. This is a private dashboard for one owner, so the data is shown only to people the owner's app lets in; every page that shows it credits Dataroma and links to it. About one page a second. Purchases of any size are collected but sales only when a single line is $100,000 or more, which also keeps the volume small. |
+| Clerk of the U.S. House (`disclosures-clerk.house.gov`) | The yearly index of periodic transaction reports, and the PDF of each electronic report | Public records, no key. Federal law (5 U.S.C. § 13107) makes it unlawful to use these reports for any unlawful purpose, for commercial purposes other than news reporting, to set credit ratings, or to solicit money. About one request a second. |
 | OpenFIGI | Matching CUSIPs to tickers | Free. 25 requests a minute without a key, 250 with one. |
-| Clerk of the U.S. House (`disclosures-clerk.house.gov`) | Official index of periodic transaction reports | Public records. Federal law (5 U.S.C. § 13107) makes it unlawful to use these reports for any unlawful purpose, for commercial purposes other than news reporting, to set credit ratings, or to solicit money. |
-| Financial Modeling Prep (optional) | Trade-level congressional data, House and Senate | Free plan: 250 calls a day and a short list of the latest trades. Their terms require a separate licence to display or redistribute data publicly. |
+| Financial Modeling Prep (optional) | Senate trades (and a second source of House trades) | Free plan: 250 calls a day and 25 rows per chamber. Their terms require a separate licence to display or redistribute data publicly. |
 | Twelve Data (optional) | Quotes and daily price history | Free Basic plan: 8 requests a minute, 800 a day, for personal use. Showing prices to the public needs a paid display licence. The site caches quotes and counts requests so the quota is not overrun. |
+| SEC EDGAR (`sec.gov`) | Not read by this project | Asking SEC for data requires an identifying contact address, so nothing here fetches from it. Pages show plain links to a filing's official page on `sec.gov` so a figure can be checked against the original. |
 | U.S. Senate eFD | Not used | The site asks each visitor to accept a usage agreement and has no bulk download, so it is not scraped. Senate trades appear only through the optional provider. |
+
+Every source is asked politely: one request at a time, about one a second, an
+honest `User-Agent` that names this project and nothing about its owner, and a
+hard stop on a 403, a 429 or a "checking your browser" page. A refusal means
+the site does not want this traffic, so the job pauses and tries again on a
+later run; it never retries harder and never tries to get around the check.
 
 This is a summary of what the providers published when the project was built.
 It is not legal advice; read the current terms before sharing the site.
@@ -259,18 +273,31 @@ It is not legal advice; read the current terms before sharing the site.
   ends; the trades happened at dates and prices the filing does not give, so
   dollar amounts for buying and selling are estimates.
 - **Stock splits.** A split changes every holder's share count without any
-  trading. Splits are detected from the filings and confirmed against the
-  company's own reported share count where possible; confirmed splits restate
-  the earlier count, unconfirmed ones are flagged and kept out of the buyer and
-  seller counts.
+  trading. Splits are detected from the filings themselves (the implied price
+  falls by a split ratio while several holders' share counts rise by the same
+  ratio); confirmed splits restate the earlier count, unconfirmed ones are
+  flagged and kept out of the buyer and seller counts. There is no outside
+  share count to check them against.
 - **Form 4.** Only open-market purchases (code P) and sales (code S). Grants,
-  option exercises, tax withholding and gifts are left out. "Cluster buying"
-  means three or more insiders of one company bought within 14 days; it
-  describes the filings and nothing else.
+  option exercises, tax withholding and gifts are left out. Purchases of any
+  size are collected, but a sale only when a single line is $100,000 or more,
+  so sales totals are a floor, not a full count. "Cluster buying" means three
+  or more insiders of one company bought within 14 days; it describes the
+  filings and nothing else.
 - **Congress.** Amounts are ranges, and a report can arrive 45 days after the
-  trade.
+  trade. House trades are read by software from each report's PDF, newest
+  first, so a new install is incomplete for a while and the page says how many
+  reports have been read. Scanned paper filings are listed with a link but not
+  read; a report whose parsed rows do not match the asset-type markers and
+  filing-status labels counted in the PDF is marked partly readable instead of
+  guessed. Senate trades need the optional key.
 - **Prices.** May be delayed. Every price is shown with the time it refers to.
-- **Sectors** come from SIC industry codes and are coarser than index sectors.
+  Without a price key the site shows none.
+- **Not available from these free sources:** a company's sector, how many
+  shares it has outstanding (so no "share of company"), whether an insider's
+  sale was under a 10b5-1 plan, and how many shares an insider held after a
+  trade. The pages leave these out instead of guessing; the sample data has
+  them only to show where they would appear.
 
 ## Running costs
 
@@ -288,12 +315,12 @@ It is not legal advice; read the current terms before sharing the site.
 ## Working on the code
 
 ```
-npm test                 unit tests (parsers, comparisons, feeds, jobs against a fake EDGAR)
+npm test                 unit tests (parsers, comparisons, feeds, jobs against saved copies of the source pages)
 npm run check:contrast   WCAG AA check of every colour pair, light and dark
 npm run sample           regenerate public/sample-data
 npm run dev              local preview on http://localhost:8888
 npm run doctor           check configuration without changing anything
-npm run refresh -- <job> run a job: 13f, form4, enrich, congress, prices or all
+npm run refresh -- <job> run a job: 13f, form4, congress, prices or all
 ```
 
 `npm run refresh -- all --local` followed by `npm run dev` gives a local site
@@ -323,38 +350,56 @@ Pages build, so nothing is published from here.
 
 ## Not verified
 
-The build environment could reach SEC only through a read-only fetch tool and
-could not run the jobs against live services. What that leaves open:
+The build environment could not reach 13f.info, Dataroma or the House Clerk
+from its own shell, so the jobs have never run against the live sites. What
+that leaves open:
 
-1. **Live runs.** The parsers are tested against fixtures shaped like real
-   EDGAR documents, and the functions were bundled and loaded with Netlify's
-   own bundler, but no job has run end to end against the live SEC, OpenFIGI,
-   Twelve Data, FMP or House Clerk services, or on Netlify itself. Expect to
-   fix small things on the first real run; the status table will show them.
-2. **EDGAR daily index.** `form.YYYYMMDD.idx` was confirmed to exist for a
-   recent day. The `master.YYYYMMDD.idx` file the job tries first could not be
-   fetched from here; the job falls back to the form index.
-3. **House Clerk index.** The address of the yearly ZIP file was confirmed on
+1. **Live runs.** The parsers are tested against copies of the real pages
+   (manager pages and data feeds from 13f.info, an insider page from Dataroma,
+   a House index, and the text of House reports in their real layout with the
+   names replaced), and the functions were bundled with Netlify's own bundler.
+   No job has run end to end against the live 13f.info, Dataroma, House Clerk,
+   OpenFIGI, Twelve Data or FMP services, or on Netlify itself. Expect to fix
+   small things on the first real run; the status table will show them.
+2. **Whether these sites accept Netlify's and GitHub's servers.** A site can
+   refuse traffic from cloud addresses; 13f.info, for one, appears to sit behind Cloudflare. If
+   a source answers with a 403, a 429 or a bot-check page, its job stops and
+   says so on *About the data*; it does not retry harder. Then the options are
+   to wait, to run the refresh from your own computer (`npm run refresh -- all`)
+   or to choose another source.
+3. **13f.info's terms.** They were not read when this was written (its page
+   could not be fetched); only its `robots.txt` was checked. Read them before
+   relying on it or sharing the site, and if they forbid automated reading,
+   switch the 13F source.
+4. **Dataroma's terms.** They were read once, and "small portions" is not
+   defined in them. The site keeps to private use with credit and a link, and
+   collects only purchases and sales of $100,000 or more per line, but the
+   wording can change.
+5. **House report PDFs.** The reader was written against a handful of real
+   reports. Layouts that were not seen (unusual asset names, other filing
+   statuses, amended reports) may exist. Counts are cross-checked inside each
+   PDF, and a report that does not add up is listed as "partly readable" or
+   "could not be read" with a link to the original. The PDF text library
+   (`unpdf`) was run bundled without `node_modules`, the way Netlify packages
+   functions, but not on Netlify itself.
+6. **House Clerk index.** The address of the yearly ZIP file was confirmed on
    the Clerk's site. The XML field names inside it, and the address pattern of
    the report PDFs, are from memory; the job reports a format change instead of
    guessing if they differ.
-4. **FMP.** Endpoint names and limits are from their documentation; the exact
+7. **Dataroma filters.** The size filter for sales (`am=100000` with sales
+   only) was taken from the page's own form and not tried against the live site.
+8. **FMP.** Endpoint names and limits are from their documentation; the exact
    field names in a live response and the free plan's behaviour were not
    checked with a key.
-5. **Twelve Data.** Rate limits are from their pricing page. Symbol spelling
+9. **Twelve Data.** Rate limits are from their pricing page. Symbol spelling
    for share classes (for example BRK.B) and error codes were not checked with
    a key. Their full licence agreement was not reviewed line by line.
-6. **OpenFIGI.** The shape of a "no match" answer was not checked.
-7. **SEC from GitHub.** Whether GitHub's hosted runners are allowed through to
-   SEC is unknown. If SEC refuses them, the Netlify functions still do the work
-   and the status summary says so.
-8. **Greenlight.** EDGAR confirms what each entity files; that DME Capital
-   Management is Greenlight's current filer rests on general knowledge.
-9. **Netlify details.** Menu names and credit prices change. The 30-second
-   limit for scheduled functions and the UTC schedule are from Netlify's
-   documentation.
-10. **Deadlines** ignore US public holidays (weekends are handled), so a
+10. **OpenFIGI.** The shape of a "no match" answer was not checked.
+11. **Greenlight.** The filing lists confirm what each entity files; that DME
+    Capital Management is Greenlight's current filer rests on general
+    knowledge.
+12. **Netlify details.** Menu names and credit prices change. The 30-second
+    limit for scheduled functions and the UTC schedule are from Netlify's
+    documentation.
+13. **Deadlines** ignore US public holidays (weekends are handled), so a
     displayed deadline can be one business day early.
-11. **Share counts** come from one company-wide figure on EDGAR; companies
-    with several share classes often have none, and their "share of company"
-    is left blank.

@@ -3,38 +3,16 @@
 import { h, external } from '../dom.js';
 import * as f from '../format.js';
 import * as ui from '../ui.js';
+import { expandFeed, form4Url, sideOf, clusterIndex, hasSectors, dropEmptySector } from '../rows.js';
 
-const ACCESSION = /^\d{10}-\d{2}-\d{6}$/;
-
-/** Turn the feed's rows-as-arrays back into objects. */
-export function expandFeed(feed) {
-  const cols = feed?.columns ?? [];
-  return (feed?.rows ?? []).map((row) => Object.fromEntries(cols.map((c, i) => [c, row[i]])));
-}
-
-/** Link to the filing's index page on EDGAR. Only real accession numbers get a link. */
-export function form4Url(row) {
-  if (!ACCESSION.test(String(row.accession ?? '')) || !/^\d+$/.test(String(row.issuerCik ?? ''))) return null;
-  return `https://www.sec.gov/Archives/edgar/data/${Number(row.issuerCik)}/${row.accession.replace(/-/g, '')}/${row.accession}-index.html`;
-}
-
-export const sideOf = (row) => (row.code === 'P' ? 'buy' : 'sell');
+export { expandFeed, form4Url, sideOf, clusterIndex, hasSectors, dropEmptySector };
 
 export const ROLES = ['CEO', 'CFO', 'Chair', 'Officer', 'Director', '10% owner', 'Other'];
 const ROLE_ORDER = Object.fromEntries(ROLES.map((r, i) => [r, i]));
 
-/** Is this purchase part of one of the feed's clusters? */
-export function clusterIndex(clusters) {
-  const byIssuer = new Map();
-  for (const c of clusters ?? []) {
-    if (!byIssuer.has(c.issuerCik)) byIssuer.set(c.issuerCik, []);
-    byIssuer.get(c.issuerCik).push(c);
-  }
-  return (row) => row.code === 'P' && !row.amend
-    && (byIssuer.get(row.issuerCik) ?? []).some((c) => row.txDate >= c.from && row.txDate <= c.to);
-}
-
-export function insiderColumns({ withCompany = true, inCluster = () => false } = {}) {
+/** `rows` lets a column that no row can fill (the free source does not give holdings after a trade) be left out. */
+export function insiderColumns({ withCompany = true, inCluster = () => false, rows = null } = {}) {
+  const hasAfter = !rows || rows.some((r) => Number.isFinite(r.sharesAfter));
   return [
     {
       key: 'filed', label: 'Filed', first: 'desc', sort: (r) => r.acceptedAt ?? r.filedDate,
@@ -61,10 +39,10 @@ export function insiderColumns({ withCompany = true, inCluster = () => false } =
     { key: 'shares', label: 'Shares', num: true, cls: 'p2', sort: (r) => r.shares, render: (r) => ui.exact(r.shares) },
     { key: 'price', label: 'Trade price', num: true, cls: 'p2', sort: (r) => r.price, render: (r) => (Number.isFinite(r.price) && r.price > 0 ? f.price(r.price) : null) },
     { key: 'value', label: 'Value', num: true, sort: (r) => r.value, render: (r) => (Number.isFinite(r.value) ? h('span', { title: f.moneyFull(r.value) }, f.money(r.value)) : null) },
-    {
+    hasAfter ? {
       key: 'after', label: 'Held after', num: true, cls: 'p3', sort: (r) => r.sharesAfter,
       render: (r) => (Number.isFinite(r.sharesAfter) ? h('span', null, ui.exact(r.sharesAfter), h('span', { class: 's' }, r.ownership === 'I' ? 'indirectly' : 'directly')) : null),
-    },
+    } : null,
     {
       key: 'link', label: 'Filing', cls: 'p3',
       render: (r) => { const url = form4Url(r); return url ? external(url, 'Form 4') : h('span', { class: 'muted' }, 'Sample'); },

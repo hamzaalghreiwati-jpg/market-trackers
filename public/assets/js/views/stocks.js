@@ -5,7 +5,7 @@ import * as f from '../format.js';
 import { loadAll } from '../data.js';
 import { replaceQuery } from '../router.js';
 import * as ui from '../ui.js';
-import { sectorOptions } from './shared.js';
+import { sectorOptions, hasSectors, dropEmptySector } from './shared.js';
 
 const HOLDER_CHOICES = [['', 'Two or more'], ['3', '3 or more'], ['5', '5 or more'], ['8', '8 or more'], ['10', '10 or more']];
 const ACTIVITY = [['', 'All'], ['buy', 'More buyers'], ['sell', 'More sellers']];
@@ -23,9 +23,12 @@ export async function render(route) {
   const rows = doc.rows ?? [];
   const quotes = px?.quotes ?? null;
   const q = route.query;
-  const filter = { sector: q.get('sector') ?? '', holders: q.get('holders') ?? '', activity: q.get('activity') ?? '', find: q.get('find') ?? '' };
+  // Sector and share of the company come from company records the free sources do not carry, so they show only when present.
+  const sectors = hasSectors(rows);
+  const hasShare = rows.some((r) => r.pctOfShares != null);
+  const filter = { sector: sectors ? (q.get('sector') ?? '') : '', holders: q.get('holders') ?? '', activity: q.get('activity') ?? '', find: q.get('find') ?? '' };
 
-  const columns = [
+  const columns = dropEmptySector([
     { key: 'stock', label: 'Stock', rowHeader: true, sort: (r) => r.t, render: (r) => ui.stockCell(r.t, r.name, r.split ? h('span', { class: 's' }, ui.term('split', 'Possible stock split')) : null) },
     { key: 'sector', label: 'Sector', cls: 'p3', sort: (r) => r.sector, render: (r) => r.sector },
     { key: 'holders', label: 'Held by', num: true, sort: (r) => r.holders, render: (r) => `${r.holders} of ${doc.coverage.filed}` },
@@ -33,12 +36,12 @@ export async function render(route) {
     { key: 'sellers', label: 'Sellers', num: true, cls: 'p2', sort: (r) => r.sellers, render: (r) => h('span', null, ui.sideCount(r.sellers, 'down'), r.soldOut ? h('span', { class: 's' }, `${r.soldOut} sold out`) : null) },
     { key: 'value', label: 'Value held', num: true, help: 'reported', sort: (r) => r.value, render: (r) => f.money(r.value) },
     { key: 'net', label: 'Net change, est.', num: true, cls: 'p3', help: 'estflow', sort: (r) => r.net, render: (r) => ui.delta(r.net, f.money(r.net, { sign: true })) },
-    { key: 'pct', label: 'Share of company', num: true, cls: 'p3', help: 'pctshares', sort: (r) => r.pctOfShares, render: (r) => (r.pctOfShares != null ? f.pct(r.pctOfShares) : null) },
+    hasShare ? { key: 'pct', label: 'Share of company', num: true, cls: 'p3', help: 'pctshares', sort: (r) => r.pctOfShares, render: (r) => (r.pctOfShares != null ? f.pct(r.pctOfShares) : null) } : null,
     quotes ? {
       key: 'price', label: 'Latest price', num: true, cls: 'p2', sort: (r) => quotes[r.t]?.p,
       render: (r) => { const x = quotes[r.t]; return x && Number.isFinite(x.p) ? h('span', null, f.price(x.p), h('span', { class: 's' }, f.stamp(x.asOf))) : null; },
     } : null,
-  ].filter(Boolean);
+  ].filter(Boolean), rows);
 
   const filtered = () => {
     const needle = filter.find.toLowerCase();
@@ -67,7 +70,7 @@ export async function render(route) {
 
   const filters = h('div', { class: 'filters' },
     ui.segmented({ label: 'Activity this quarter', value: filter.activity, options: ACTIVITY, onChange: (v) => { filter.activity = v; apply(); } }),
-    ui.selectField({ label: 'Sector', value: filter.sector, options: sectorOptions(rows), onChange: (v) => { filter.sector = v; apply(); } }),
+    sectors ? ui.selectField({ label: 'Sector', value: filter.sector, options: sectorOptions(rows), onChange: (v) => { filter.sector = v; apply(); } }) : null,
     ui.selectField({ label: 'Held by', value: filter.holders, options: HOLDER_CHOICES, onChange: (v) => { filter.holders = v; apply(); } }),
     ui.inputField({ label: 'Find a stock', value: filter.find, placeholder: 'Ticker or name', onChange: (v) => { filter.find = v; apply(); } }));
 

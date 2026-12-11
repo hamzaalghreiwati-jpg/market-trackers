@@ -3,13 +3,13 @@
 //
 // The index says who filed a periodic transaction report (PTR) and when, and
 // links to the PDF. It does not contain the transactions themselves; those are
-// inside each PDF. No API key is needed.
+// inside each PDF (see house-ptr.mjs). No API key and no account are needed.
 //
 // Use of these reports is restricted by 5 U.S.C. 13107: among other things they
-// may not be used for a commercial purpose other than by news media.
+// may not be used for a commercial purpose other than by news media, or to
+// solicit money.
 
 import { unzipSync, strFromU8 } from 'fflate';
-import { fetchWithTimeout } from '../../lib/http.mjs';
 import { parseXml, str, asArray } from '../../lib/xml.mjs';
 import { anyToIso } from '../../lib/dates.mjs';
 
@@ -42,11 +42,12 @@ export function parseHouseIndexXml(xml) {
   return out;
 }
 
-export async function fetchHouseFilings({ year, userAgent, fetchImpl = fetch } = {}) {
-  const res = await fetchWithTimeout(houseIndexUrl(year), { headers: userAgent ? { 'User-Agent': userAgent } : {} }, 20_000, fetchImpl);
-  if (res.status === 404) return { filings: [], note: `House Clerk index for ${year} not found.` };
-  if (!res.ok) throw new Error(`House Clerk index returned HTTP ${res.status}`);
-  const files = unzipSync(new Uint8Array(await res.arrayBuffer()));
+/** `client` is a source client (src/lib/source-client.mjs): polite spacing, and it stops on a refusal. */
+export async function fetchHouseFilings({ year, client }) {
+  const bytes = await client.getBytes(houseIndexUrl(year), { timeout: 40_000, accept: 'application/zip, */*' });
+  if (!bytes) return { filings: [], note: `House Clerk index for ${year} not found.` };
+  let files;
+  try { files = unzipSync(bytes); } catch { throw new Error('House Clerk index was not a ZIP file.'); }
   const name = Object.keys(files).find((n) => n.toLowerCase().endsWith('.xml'));
   if (!name) throw new Error('House Clerk ZIP did not contain an XML index.');
   const filings = parseHouseIndexXml(strFromU8(files[name]));

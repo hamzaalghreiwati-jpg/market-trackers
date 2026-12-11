@@ -33,10 +33,11 @@ Otherwise work through what the summary lists under "Needs attention":
 | What it says | What to do |
 | --- | --- |
 | A job is failing | Open the failed run's log. If a source changed its format, fix the parser on a branch, add a test fixture showing the new shape, and open a pull request. If it is a missing or rejected key, tell the owner which variable; do not try other keys. |
-| SEC refused or throttled requests | Do not retry and do not raise the request rate. Check the run log for the status code and tell the owner. A 403 usually means the `SEC_USER_AGENT` value needs a real contact email. |
+| A source refused or throttled requests (a 403, a 429 or a bot-check page from 13f.info, Dataroma or the House Clerk) | Do not retry, do not raise the request rate and do not try to get around the check. Check the run log for the status code and which source it was, and tell the owner. The job pauses by itself and tries again on a later run. |
 | A job is late | Check whether the workflow has been disabled (GitHub pauses scheduled workflows after 60 days without repository activity) or is being skipped. Tell the owner how to re-enable it. |
-| A manager filed a 13F notice, or has nothing on file | Look the manager up on EDGAR. If it now reports through a different filer, propose the new CIK in a pull request that edits `config/managers.json`, with the EDGAR page that shows it. Never guess a CIK. |
-| Managers missing after the filing deadline | Check EDGAR for a late filing or a notice. Report what you find; a manager that stopped filing is the owner's call to remove. |
+| Congress status says House reports "could not be read" or "layout may have changed" | The reader for the Clerk's report PDFs (`src/congress/providers/house-ptr.mjs`) stopped matching the layout. Save the text of one unreadable report as a fixture, fix the parser on a branch, add a test, and open a pull request. Bump `PTR_PARSER_VERSION` so reports read by the old parser are read again. |
+| A manager filed a 13F notice, or has nothing on file | Look the manager up on 13f.info (its page has the filing list and the form type of each filing). If it now reports through a different filer, propose the new CIK in a pull request that edits `config/managers.json`, with the page that shows it. Never guess a CIK. |
+| Managers missing after the filing deadline | Check 13f.info for a late filing or a notice. Report what you find; a manager that stopped filing is the owner's call to remove. |
 
 ## 3. After a quarterly deadline
 

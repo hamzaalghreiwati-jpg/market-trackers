@@ -5,6 +5,7 @@ import * as f from '../format.js';
 import { load } from '../data.js';
 import { href, replaceQuery } from '../router.js';
 import * as ui from '../ui.js';
+import { dropEmptySector, hasSectors } from './shared.js';
 
 const STATUS_ORDER = { new: 0, added: 1, reduced: 2, sold_out: 3, unchanged: 4 };
 const STATUS_CHOICES = [['', 'All changes'], ['new', 'New'], ['added', 'Added'], ['reduced', 'Reduced'], ['sold_out', 'Sold out'], ['unchanged', 'Unchanged']];
@@ -54,9 +55,11 @@ export async function render(route) {
   const { cur, prev } = doc;
   const filings = cur.filings ?? [];
 
+  // Holdings are read from 13f.info, which republishes the filings; the official page is a plain link for checking.
   const links = [
-    cur.filingUrl ? external(cur.filingUrl, 'Original filing on SEC EDGAR') : null,
-    doc.edgarUrl ? external(doc.edgarUrl, 'All 13F filings by this manager') : null,
+    cur.filingUrl ? external(cur.filingUrl, 'This filing on 13f.info') : null,
+    doc.managerUrl ? external(doc.managerUrl, 'All filings by this manager on 13f.info') : null,
+    cur.officialUrl ? external(cur.officialUrl, 'Official filing page (sec.gov)') : null,
   ].filter(Boolean);
 
   const head = h('div', { class: 'page-head' },
@@ -67,6 +70,7 @@ export async function render(route) {
       ['Holdings as of', `${f.date(cur.period)} (${cur.periodLabel})`],
       ['Filed', f.date(cur.filedDate)],
       prev ? ['Compared with', `${prev.periodLabel}, filed ${f.date(prev.filedDate)}`] : null,
+      doc.managerUrl ? ['Source', external(doc.managerUrl, '13f.info')] : null,
       ui.updatedPair('13f', doc),
     ]),
     h('p', { class: 'links' }, links.map((l) => h('span', null, l)),
@@ -112,19 +116,23 @@ export async function render(route) {
       { label: 'Ten largest', w: conc.top10 ?? 0, text: f.pct(conc.top10) },
     ], 1));
 
+  // The free sources do not give a company's sector, so this panel appears only when the document has them (the sample data does).
   const sectors = (doc.sectors ?? []).slice(0, 8);
-  const sectorPanel = h('section', { class: 'panel panel-pad' },
-    h('h2', { class: 'h3' }, ui.term('sector', 'Sectors')),
-    h('p', { class: 'muted small' }, 'Share of the reported value by sector.'),
-    sectors.length ? ui.bars(sectors.map((s) => ({ label: s.sector, w: s.w, text: f.pct(s.w) })), Math.max(sectors[0].w, 0.0001)) : h('p', { class: 'muted small' }, 'Sectors have not been looked up yet.'));
+  const sectorPanel = sectors.length
+    ? h('section', { class: 'panel panel-pad' },
+      h('h2', { class: 'h3' }, ui.term('sector', 'Sectors')),
+      h('p', { class: 'muted small' }, 'Share of the reported value by sector.'),
+      ui.bars(sectors.map((s) => ({ label: s.sector, w: s.w, text: f.pct(s.w) })), Math.max(sectors[0].w, 0.0001)))
+    : null;
 
   /* ---------- holdings table ---------- */
   const rows = doc.rows ?? [];
   const maxWeight = Math.max(...rows.map((r) => r.w ?? 0), 0.0001);
   const q = route.query;
-  const filter = { change: q.get('change') ?? '', sector: q.get('sector') ?? '', find: q.get('find') ?? '' };
+  const sectorsKnown = hasSectors(rows);
+  const filter = { change: q.get('change') ?? '', sector: sectorsKnown ? (q.get('sector') ?? '') : '', find: q.get('find') ?? '' };
 
-  const columns = [
+  const columns = dropEmptySector([
     { key: 'holding', label: 'Holding', rowHeader: true, sort: (r) => r.t ?? r.name, render: (r) => ui.stockCell(r.t, r.name, holdingTags(r)) },
     { key: 'sector', label: 'Sector', cls: 'p3', sort: (r) => r.sector, render: (r) => r.sector },
     { key: 'change', label: 'Change', first: 'asc', sort: (r) => STATUS_ORDER[r.status], render: (r) => (r.status ? ui.badge(r.status) : null) },
@@ -137,7 +145,7 @@ export async function render(route) {
     // Value moves with the share price as well as with trading, so this column is not coloured.
     prev ? { key: 'dValue', label: 'Change in value', num: true, cls: 'p3', sort: (r) => r.dValue, render: (r) => (r.status && Number.isFinite(r.dValue) ? f.money(r.dValue, { sign: true }) : null) } : null,
     { key: 'weight', label: 'Share of portfolio', num: true, cls: 'p2', help: 'weight', sort: (r) => r.w, render: (r) => (r.w > 0 ? ui.weight(r.w, maxWeight) : null) },
-  ].filter(Boolean);
+  ].filter(Boolean), rows);
 
   const start = ui.sortFromQuery(q, columns, { key: 'value', dir: 'desc' });
   const count = h('p', { class: 'count', role: 'status' });
@@ -173,7 +181,7 @@ export async function render(route) {
   const sectorChoices = [['', 'All sectors'], ...[...new Set(rows.map((r) => r.sector).filter(Boolean))].sort().map((s) => [s, s])];
   const filters = h('div', { class: 'filters' },
     prev ? ui.selectField({ label: 'Change', value: filter.change, options: STATUS_CHOICES, onChange: (v) => { filter.change = v; apply(); } }) : null,
-    ui.selectField({ label: 'Sector', value: filter.sector, options: sectorChoices, onChange: (v) => { filter.sector = v; apply(); } }),
+    sectorsKnown ? ui.selectField({ label: 'Sector', value: filter.sector, options: sectorChoices, onChange: (v) => { filter.sector = v; apply(); } }) : null,
     ui.inputField({ label: 'Find a holding', value: filter.find, placeholder: 'Ticker or name', onChange: (v) => { filter.find = v; apply(); } }));
 
   const more = doc.rowsShown < doc.rowsTotal
@@ -187,7 +195,7 @@ export async function render(route) {
       notes.length ? h('div', { class: 'stack' }, notes.map((n) => ui.callout(n))) : null,
       ui.staleNote('13f', '13F'),
       h('div', { class: 'section' }, tiles),
-      h('div', { class: 'grid-2 section' }, concentration, sectorPanel),
+      h('div', { class: sectorPanel ? 'grid-2 section' : 'section' }, concentration, sectorPanel),
       ui.section('Holdings and changes', {
         sub: prev
           ? `Each position at ${f.date(cur.period)}, labelled by how its share count compares with ${f.date(prev.period)}.`

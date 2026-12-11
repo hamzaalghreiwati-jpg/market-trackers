@@ -59,12 +59,12 @@ export const GLOSSARY = {
     text: 'A 13F lists options by the number and value of the underlying shares, not by what the options cost. Short positions are not reported at all.',
   },
   sector: {
-    term: 'Sector (SIC-based)',
-    text: "Derived from the company's SIC industry code on EDGAR. It is coarser than the sector labels used by index providers and can differ from them.",
+    term: 'Sector',
+    text: "The industry group a company belongs to. The free sources this site reads do not give it, so live pages leave it out; the sample data includes it only to show where it would appear.",
   },
   pctshares: {
     term: 'Share of shares outstanding',
-    text: "Shares held by the tracked investors divided by the share count on the cover of the company's latest annual or quarterly report. Shown only when EDGAR has a single company-wide count.",
+    text: "Shares held by the tracked investors divided by the number of shares the company has outstanding. The free sources this site reads do not give that number, so live pages leave it out; the sample data includes it only to show where it would appear.",
   },
   split: {
     term: 'Stock split',

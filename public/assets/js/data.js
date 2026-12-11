@@ -1,18 +1,18 @@
 // Loads the JSON documents the pages are built from.
 //
 // On Netlify the documents come from /api/data/* (a function that reads
-// Netlify Blobs, cached by the CDN). The browser never calls SEC or a data
-// provider directly. Where that API is missing, or no refresh has run yet, the
+// Netlify Blobs, cached by the CDN). The browser never calls a data source
+// directly. Where that API is missing, or no refresh has run yet, the
 // bundled sample files are used instead and the whole site is marked as sample.
 
 import { embed, connectParent, framingOrigin, requestToken } from './embed.js';
 
 const API = '/api/data/';
 const SAMPLE = 'sample-data/';
-const JOBS = ['13f', 'form4', 'congress', 'prices', 'enrich'];
+const JOBS = ['13f', 'form4', 'congress', 'prices'];
 
 // How long each job may go without a complete run before the site says so.
-const MAX_AGE_HOURS = { '13f': 9 * 24, form4: 4 * 24, congress: 2 * 24, prices: 4 * 24, enrich: 4 * 24 };
+const MAX_AGE_HOURS = { '13f': 9 * 24, form4: 4 * 24, congress: 2 * 24, prices: 4 * 24 };
 
 export const site = {
   mode: 'sample', // 'live' | 'sample' | 'locked'

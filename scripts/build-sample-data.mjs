@@ -19,7 +19,7 @@ import { buildForm4Feed } from '../src/form4/feed.mjs';
 import { buildCongressFeed } from '../src/congress/feed.mjs';
 import { parseAmount } from '../src/congress/normalize.mjs';
 import { addDays, isoDate, isWeekday, weekdaysBetween, daysBetween } from '../src/lib/dates.mjs';
-import { secUrls } from '../src/lib/sec.mjs';
+import { coverageNotes } from '../src/congress/job.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'sample-data');
 const nowArg = process.argv.find((a) => a.startsWith('--now='));
@@ -177,15 +177,15 @@ const { files: f13, universe } = await buildThirteenF({
   managers, managerState, loadFiling: async (_cik, acc) => filingStore[acc] ?? null, cusipMap, companies, settings, now: NOW, sample: true,
 });
 
-// Sample accession numbers are not real, so links to "the original filing" would be dead.
-// Point at each manager's real filing list on SEC.gov instead and drop the per-filing links.
+// Sample accession numbers are not real, so links to "the original filing" would be dead, and a
+// sample page must not look as if it were read from a real source: drop every link.
 for (const [key, doc] of f13) {
-  if (key === '13f/managers.json') for (const m of doc.managers) { m.filingUrl = null; m.accession = null; }
+  if (key === '13f/managers.json') for (const m of doc.managers) { m.filingUrl = null; m.managerUrl = null; m.accession = null; }
   if (key.startsWith('13f/investor/')) {
     doc.filingUrl = null;
+    doc.managerUrl = null;
     doc.accession = null;
-    for (const slot of [doc.cur, doc.prev]) if (slot) { slot.filingUrl = null; slot.accession = null; for (const f of slot.filings) { f.url = null; f.accession = null; } }
-    doc.edgarUrl = secUrls.browse13F(doc.cik);
+    for (const slot of [doc.cur, doc.prev]) if (slot) { slot.filingUrl = null; slot.officialUrl = null; slot.accession = null; for (const f of slot.filings) { f.url = null; f.officialUrl = null; f.accession = null; } }
   }
 }
 
@@ -274,15 +274,28 @@ for (let i = 0; i < 96; i += 1) {
     owner: pick(['Self', 'Self', 'Spouse', 'Joint', 'Dependent child']), link: null, source: 'sample',
   });
 }
+// What was read from each report follows a fixed pattern (no random numbers), so the sample shows every state.
 const houseFilings = Array.from({ length: 40 }, (_, i) => {
   const m = pick(members.filter((x) => x.chamber === 'House'));
-  return { chamber: 'House', member: m.member, state: m.state, district: m.district, filedDate: addDays(TODAY, -int(1, 100)), docId: `SAMPLE${String(i).padStart(4, '0')}`, url: null };
+  const status = i % 11 === 5 ? 'scanned' : i % 17 === 3 ? 'partial' : i % 19 === 8 ? 'unreadable' : 'read';
+  const read = { status, count: status === 'scanned' || status === 'unreadable' ? null : 1 + ((i * 7) % 6) };
+  return { chamber: 'House', member: m.member, state: m.state, district: m.district, filedDate: addDays(TODAY, -int(1, 100)), docId: `SAMPLE${String(i).padStart(4, '0')}`, url: null, read };
 });
+const houseCoverage = {
+  filings: houseFilings.length,
+  electronic: houseFilings.filter((f) => f.read.status !== 'scanned').length,
+  scanned: houseFilings.filter((f) => f.read.status === 'scanned').length,
+  read: houseFilings.filter((f) => f.read.status === 'read' || f.read.status === 'partial').length,
+  partial: houseFilings.filter((f) => f.read.status === 'partial').length,
+  unreadable: houseFilings.filter((f) => f.read.status === 'unreadable').length,
+  pending: 0,
+  completeFrom: addDays(TODAY, -settings.congress.windowDays),
+};
 const sectors = Object.fromEntries(securities.filter((s) => s.sector).map((s) => [s.t, s.sector]));
 const { feed: cFeed, summary: cSummary, tickers: cTickers } = buildCongressFeed({
   trades: congressTrades, filings: houseFilings, sectors, settings, now: NOW, sample: true,
   sources: { trades: { id: 'sample', label: 'Sample data', checkedAt: NOW.toISOString() }, filings: { id: 'sample', label: 'Sample data', checkedAt: NOW.toISOString() }, senate: 'Sample data.' },
-  notes: [],
+  notes: coverageNotes(houseCoverage), coverage: houseCoverage,
 });
 
 // ---- prices ----
@@ -320,7 +333,6 @@ for (const s of securities) write(`prices/${s.t}.json`, priceDoc(s));
 const stamp = { lastRunAt: NOW.toISOString(), lastSuccessAt: NOW.toISOString(), lastCompleteAt: NOW.toISOString(), lastRunner: 'sample', ok: true, done: true, error: null, notes: [], consecutiveFailures: 0, sample: true };
 write('status/13f.json', { job: '13f', ...stamp, summary: { periodLabel: 'Q3 2026', filed: 18, tracked: managers.length } });
 write('status/form4.json', { job: 'form4', ...stamp, summary: { daysDone: f4Days.length, daysTotal: f4Days.length } });
-write('status/enrich.json', { job: 'enrich', ...stamp, summary: { universe: securities.length, withSector: securities.length - 1, withShares: securities.length - 1 } });
 write('status/congress.json', { job: 'congress', ...stamp, summary: { trades: cFeed.stats.trades, houseFilings: cFeed.stats.houseFilings } });
 write('status/prices.json', { job: 'prices', ...stamp, summary: { configured: true, tickers: snapshotTickers.length, withQuote: snapshotTickers.length } });
 write('manifest.json', { sample: true, generatedAt: NOW.toISOString(), note: 'Randomly generated sample data for layout review. Not real filings, holdings, trades or prices.', files: written.slice().sort() });

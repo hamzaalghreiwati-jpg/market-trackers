@@ -192,7 +192,7 @@ export async function render(route) {
     ? ui.emptyState('No Form 4 data has been loaded yet.', 'This section fills in when the first refresh completes.')
     : ui.dataTable({
       label: `Insider trades in ${ticker} filed in the last 30 days`,
-      columns: insiderColumns({ withCompany: false }),
+      columns: insiderColumns({ withCompany: false, rows: insiderRows }),
       rows: insiderRows, sort: { key: 'filed', dir: 'desc' }, pageSize: 25,
       rowClass: (r) => (inCluster(r) ? 'cluster' : null),
       empty: ui.emptyState(`No open-market insider trades in ${ticker} were filed in this window.`, `The window covers filings from ${f.dateRange(f4.window.from, f4.window.to)}.`),
@@ -207,7 +207,7 @@ export async function render(route) {
       ui.updatedPair('congress', cg),
     ]) : null,
   }, ui.staleNote('congress', 'congressional'), h('div', { class: 'panel' }, !cg || !hasTrades
-    ? ui.emptyState('Trade-level congressional data is not connected.', 'The Congress page lists the official House filings on record.')
+    ? ui.emptyState('No congressional trades have been read yet.', 'House reports are read a few at a time, newest first. The Congress page lists every House filing on record and how many have been read.')
     : ui.dataTable({
       label: `Congressional trades in ${ticker}`,
       columns: congressColumns({ withAsset: false }),

@@ -1,81 +1,141 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parse13FSubmission, parse13FInfoTable, aggregatePositions } from '../src/thirteenf/parse.mjs';
+import { aggregatePositions } from '../src/thirteenf/positions.mjs';
+import { parseManagerPage, positionsFromFeed, formFromLabel, createThirteenFInfo, managerUrl, feedUrl } from '../src/thirteenf/providers/thirteenfinfo.mjs';
 import { classify, diffPositions, splitSuspect, priceFits, mergeCusipChanges, STATUS } from '../src/thirteenf/diff.mjs';
 import { combineFilings, buildThirteenF, chooseDashboardPeriod, confirmSplits, outstandingRatio } from '../src/thirteenf/aggregate.mjs';
 import { select13FFilings, run13F } from '../src/thirteenf/job.mjs';
+import { createSourceClient, SourceAccessError, DEFAULT_USER_AGENT } from '../src/lib/source-client.mjs';
 import { settings } from '../src/lib/config.mjs';
 import { openStores } from '../src/lib/store.mjs';
-import { createSecClient } from '../src/lib/sec.mjs';
 import { runJob } from '../src/lib/runner.mjs';
 
 const fx = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
-const q3 = parse13FSubmission(fx('13f-q3.txt'));
-const q2 = parse13FSubmission(fx('13f-q2.txt'));
+const fxJson = (name) => JSON.parse(fx(name));
 
-test('13F: cover page fields', () => {
-  assert.equal(q3.cover.submissionType, '13F-HR');
-  assert.equal(q3.cover.period, '2026-09-30');
-  assert.equal(q3.cover.isAmendment, false);
-  assert.equal(q3.cover.reportType, '13F HOLDINGS REPORT');
-  assert.equal(q3.cover.managerName, 'EXAMPLE CAPITAL MANAGEMENT LP');
-  assert.equal(q3.cover.tableEntryTotal, 7);
-  assert.equal(q3.cover.tableValueTotal, 1_295_000_000);
-  assert.equal(q3.cover.otherIncludedManagers, 1);
-  assert.equal(q3.cover.confidentialOmitted, false);
-  assert.equal(q2.cover.confidentialOmitted, true);
-  assert.equal(q3.acceptedAt, '2026-11-16T21:00:04.000Z');
-  assert.equal(q3.filedDate, '2026-11-16');
+// Two quarters of one fictional manager, already combined per security.
+const sh = (cusip, issuer, cls, value, shares, extra = {}) => ({ k: `${cusip}|${extra.putCall ?? ''}|${extra.type ?? 'SH'}`, cusip, issuer, cls, putCall: extra.putCall ?? null, type: extra.type ?? 'SH', value, shares, lines: extra.lines ?? 1 });
+const q3 = {
+  positions: [
+    sh('111111101', 'EXAMPLE SEMICONDUCTOR CORP', 'COM', 450_000_000, 3_000_000, { lines: 2 }),
+    sh('222222202', 'EXAMPLE BANCORP INC', 'COM', 400_000_000, 8_000_000),
+    sh('44444A404', 'EXAMPLE ENERGY CO', 'COM', 200_000_000, 10_000_000),
+    sh('333333303', 'EXAMPLE RETAIL GROUP', 'CL A', 100_000_000, 500_000),
+    sh('111111101', 'EXAMPLE SEMICONDUCTOR CORP', 'COM', 75_000_000, 500_000, { putCall: 'Put' }),
+    sh('55555B5A5', 'EXAMPLE HEALTH INC', 'NOTE 1.250% 5/1', 70_000_000, 65_000_000, { type: 'PRN' }),
+  ],
+};
+const q2 = {
+  positions: [
+    sh('222222202', 'EXAMPLE BANCORP INC', 'COM', 450_000_000, 10_000_000),
+    sh('111111101', 'EXAMPLE SEMICONDUCTOR CORP', 'COM', 240_000_000, 2_000_000),
+    sh('44444A404', 'EXAMPLE ENERGY CO', 'COM', 210_000_000, 1_000_000),
+    sh('066666606', 'EXAMPLE MEDIA HLDGS', 'COM', 120_000_000, 3_000_000),
+  ],
+};
+
+// ---- 13f.info: manager pages and holdings feeds ----
+
+test('13f.info: a manager page lists every filing with quarter, form, date filed, holdings and value', () => {
+  const page = parseManagerPage(fx('13finfo-manager-pershing.html'));
+  assert.equal(page.name, 'Pershing Square Capital Management, L.P.');
+  assert.equal(page.cik, '0001336528');
+  assert.equal(page.filings.length, 6);
+  const hr = page.filings.find((f) => f.accession === '0001172661-26-002336');
+  assert.deepEqual(
+    { form: hr.form, period: hr.period, filedDate: hr.filedDate, holdings: hr.holdings, value: hr.value, amendmentType: hr.amendmentType },
+    { form: '13F-HR', period: '2026-03-31', filedDate: '2026-05-15', holdings: 11, value: 13_714_299_861, amendmentType: null },
+  );
+  assert.deepEqual(page.filings.map((f) => f.form), ['13F-NT', '13F-NT', '13F-HR', '13F-HR', '13F-HR', '13F-HR']);
+});
+
+test('13f.info: a notice names the manager that reports the holdings', () => {
+  const notice = parseManagerPage(fx('13finfo-manager-pershing.html')).filings[0];
+  assert.equal(notice.form, '13F-NT');
+  assert.equal(notice.period, '2026-09-30');
+  assert.deepEqual(notice.reportedBy, [{ name: 'Pershing Square Inc.', cik: '2026053' }]);
+});
+
+test('13f.info: amendments carry what they do, and the form label maps to the filing form', () => {
+  const page = parseManagerPage(fx('13finfo-manager-citadel.html'));
+  const amendment = page.filings.find((f) => f.form === '13F-HR/A');
+  assert.equal(amendment.amendmentType, 'RESTATEMENT');
+  assert.equal(amendment.period, '2026-06-30');
+  assert.deepEqual(formFromLabel('New Holdings'), { form: '13F-HR/A', amendmentType: 'NEW HOLDINGS' });
+  assert.deepEqual(formFromLabel('13F-HR'), { form: '13F-HR', amendmentType: null });
+  assert.deepEqual(formFromLabel(' restatement '), { form: '13F-HR/A', amendmentType: 'RESTATEMENT' });
+});
+
+test('13f.info: a page without the filing table is an error, not an empty list', () => {
+  assert.throws(() => parseManagerPage('<html><head><title>Something else</title></head><body>Hi</body></html>'), /layout may have changed/);
+});
+
+test('13f.info: a holdings feed becomes positions with tickers, dollars and option types', () => {
+  const brk = positionsFromFeed(fxJson('13finfo-feed-brk-q3.json'));
+  assert.equal(brk.positions.length, 30);
+  assert.deepEqual(brk.positions[0], { k: '037833100||SH', cusip: '037833100', issuer: 'APPLE INC', cls: 'COM', putCall: null, type: 'SH', ticker: 'AAPL', value: 75_901_188_000, shares: 227_917_808, lines: 1 });
+  const citadel = positionsFromFeed(fxJson('13finfo-feed-citadel-excerpt.json'));
+  const spy = citadel.positions.filter((p) => p.cusip === '78462F103');
+  assert.deepEqual(spy.map((p) => p.k).sort(), ['78462F103|Call|SH', '78462F103|Put|SH', '78462F103||SH'], 'shares, puts and calls of one security stay separate');
+});
+
+test('13f.info: principal amounts, repeated lines and unusable rows', () => {
+  const feed = { data: [
+    ['EXNT', 'EXAMPLE HEALTH INC', 'NOTE 1.250% 5/1', '55555B5A5', 70_000, 1.2, null, 65_000_000, null],
+    ['EXSM', 'EXAMPLE SEMICONDUCTOR CORP', 'COM', '111111101', 100, 5, 1000, null, null],
+    ['EXSM', 'EXAMPLE SEMICONDUCTOR CORP', 'COM', '111111101', 50, 2, 500, null, null],
+    ['', 'NO CUSIP INC', 'COM', '', 10, 1, 10, null, null],
+    ['BAD', 'NO VALUE INC', 'COM', '222222202', null, 1, 10, null, null],
+  ] };
+  const { rows, positions } = positionsFromFeed(feed);
+  assert.equal(rows.length, 3);
+  const note = positions.find((p) => p.cusip === '55555B5A5');
+  assert.deepEqual([note.type, note.shares, note.value], ['PRN', 65_000_000, 70_000_000]);
+  const semi = positions.find((p) => p.cusip === '111111101');
+  assert.deepEqual([semi.value, semi.shares, semi.lines], [150_000, 1500, 2]);
+  assert.throws(() => positionsFromFeed({ nope: [] }), /unexpected shape/);
+});
+
+test('13f.info: the client asks for the manager page and the filing feed, and checks what it gets back', async () => {
+  const seen = [];
+  const fetchImpl = async (url, opts) => {
+    seen.push({ url, ua: opts.headers['User-Agent'] });
+    if (url === managerUrl('1336528')) return new Response(fx('13finfo-manager-pershing.html'));
+    if (url === feedUrl('0001172661-26-002336')) return Response.json(fxJson('13finfo-feed-pershing.json'));
+    return new Response('', { status: 404 });
+  };
+  const source = createThirteenFInfo({ client: createSourceClient({ name: '13f.info', perSecond: 50, fetchImpl }) });
+  assert.equal(managerUrl('1336528'), 'https://13f.info/manager/0001336528');
+  assert.equal(feedUrl('0001172661-26-002336'), 'https://13f.info/data/13f/000117266126002336');
+
+  const page = await source.listFilings('1336528');
+  const filing = page.filings.find((f) => f.accession === '0001172661-26-002336');
+  const parsed = await source.getFiling(filing);
+  assert.equal(parsed.positions.length, 11);
+  assert.equal(parsed.totals.positions, 11);
+  assert.equal(parsed.filedDate, '2026-05-15');
+  assert.deepEqual(parsed.warnings, []);
+  const wrongTotal = await source.getFiling({ ...filing, value: 20_000_000_000 });
+  assert.match(wrongTotal.warnings[0], /Sum of positions/);
+  assert.equal(await source.listFilings('9999999'), null, 'an unknown manager is null, not an error');
+  assert.equal(await source.getFiling({ accession: '0009999999-26-000001' }), null);
+  assert.ok(seen.every((s) => s.ua === DEFAULT_USER_AGENT));
+
+  const other = createThirteenFInfo({ client: createSourceClient({ name: '13f.info', perSecond: 50, fetchImpl: async () => new Response(fx('13finfo-manager-citadel.html')) }) });
+  await assert.rejects(() => other.listFilings('1336528'), /different manager/);
 });
 
 test('13F: lines for the same security are combined; options and notes stay separate', () => {
-  assert.equal(q3.totals.lines, 7);
-  assert.equal(q3.totals.positions, 6);
-  assert.equal(q3.totals.value, 1_295_000_000);
-  assert.deepEqual(q3.warnings, []);
-  const semi = q3.positions.find((p) => p.k === '111111101||SH');
-  assert.equal(semi.shares, 3_000_000);
-  assert.equal(semi.value, 450_000_000);
-  assert.equal(semi.lines, 2);
-  const put = q3.positions.find((p) => p.putCall === 'Put');
-  assert.equal(put.k, '111111101|Put|SH');
-  assert.equal(put.shares, 500_000);
-  const note = q3.positions.find((p) => p.type === 'PRN');
-  assert.equal(note.cusip, '55555B5A5');
-});
-
-test('13F: namespace-prefixed tables, thousands separators and short CUSIPs parse', () => {
-  assert.equal(q2.totals.positions, 4);
-  assert.equal(q2.positions.find((p) => p.cusip === '111111101').value, 240_000_000);
-  assert.ok(q2.positions.some((p) => p.cusip === '066666606'), 'eight-character CUSIP is padded to nine');
-});
-
-test('13F: values filed before 3 Jan 2023 were in thousands of dollars', () => {
-  const old = parse13FSubmission(fx('13f-q3.txt'), { filedDate: '2022-11-14' });
-  assert.equal(old.totals.value, 1_295_000_000_000);
-  assert.deepEqual(old.warnings, []);
-});
-
-test('13F: a table that disagrees with its cover page is flagged, not hidden', () => {
-  const txt = fx('13f-q3.txt').replace('<tableValueTotal>1295000000</tableValueTotal>', '<tableValueTotal>999</tableValueTotal>');
-  const parsed = parse13FSubmission(txt);
-  assert.equal(parsed.warnings.length, 1);
-  assert.match(parsed.warnings[0], /differs from the cover page total/);
-});
-
-test('13F: notices name the manager that reports the holdings', () => {
-  const nt = parse13FSubmission(fx('13f-nt.txt'));
-  assert.equal(nt.cover.reportType, '13F NOTICE');
-  assert.equal(nt.positions.length, 0);
-  assert.deepEqual(nt.cover.otherManagers, [{ name: 'EXAMPLE PARENT INC.', cik: '9999993', fileNumber: '028-66666' }]);
-  assert.deepEqual(nt.warnings, []);
-});
-
-test('13F: rows missing a CUSIP, share count or value are skipped', () => {
-  const rows = parse13FInfoTable('<informationTable><infoTable><nameOfIssuer>X</nameOfIssuer><cusip></cusip><value>5</value><shrsOrPrnAmt><sshPrnamt>1</sshPrnamt></shrsOrPrnAmt></infoTable><infoTable><nameOfIssuer>Y</nameOfIssuer><cusip>123456789</cusip><value>5</value><shrsOrPrnAmt><sshPrnamt>2</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt></infoTable></informationTable>');
-  assert.equal(rows.length, 1);
-  assert.equal(aggregatePositions(rows)[0].k, '123456789||SH');
+  const rows = [
+    { cusip: '111111101', issuer: 'EXAMPLE SEMICONDUCTOR CORP', cls: 'COM', putCall: null, type: 'SH', value: 300, shares: 20 },
+    { cusip: '111111101', issuer: 'EXAMPLE SEMICONDUCTOR CORP', cls: 'COM', putCall: null, type: 'SH', value: 150, shares: 10, ticker: 'EXSM' },
+    { cusip: '111111101', issuer: 'EXAMPLE SEMICONDUCTOR CORP', cls: 'COM', putCall: 'Put', type: 'SH', value: 75, shares: 5 },
+    { cusip: '55555B5A5', issuer: 'EXAMPLE HEALTH INC', cls: 'NOTE', putCall: null, type: 'PRN', value: 70, shares: 65 },
+  ];
+  const out = aggregatePositions(rows);
+  assert.deepEqual(out.map((p) => [p.k, p.value, p.shares, p.lines]), [['111111101||SH', 450, 30, 2], ['111111101|Put|SH', 75, 5, 1], ['55555B5A5||PRN', 70, 65, 1]].sort((a, b) => b[1] - a[1]));
+  assert.equal(out[0].ticker, 'EXSM', 'a ticker carried by any of the lines is kept');
 });
 
 test('diff: the five labels', () => {
@@ -160,17 +220,22 @@ test('dashboard quarter: the latest quarter that at least half the managers have
   assert.equal(chooseDashboardPeriod(new Map(), 20, 0.5), null);
 });
 
-test('submissions: only the two latest holdings quarters and a newer notice are kept', () => {
-  const recent = {
-    accessionNumber: ['N-9', 'A-4', 'A-3x', 'X-1', 'A-3', 'A-2', 'A-1'],
-    form: ['13F-NT', '13F-HR', '13F-HR/A', '4', '13F-HR', '13F-HR', '13F-HR'],
-    filingDate: ['2027-02-12', '2026-11-16', '2026-11-16', '2026-11-05', '2026-08-14', '2026-05-15', '2026-02-17'],
-    reportDate: ['2026-12-31', '2026-09-30', '2026-06-30', '2026-11-03', '2026-06-30', '2026-03-31', '2025-12-31'],
-    acceptanceDateTime: ['2027-02-12T21:00:00.000Z', '2026-11-16T21:00:04.000Z', '2026-11-16T21:00:00.000Z', '', '2026-08-14T20:05:04.000Z', '', ''],
-  };
-  const kept = select13FFilings(recent);
-  assert.deepEqual(kept.map((f) => f.accession), ['A-4', 'A-3x', 'A-3', 'N-9']);
-  assert.deepEqual(select13FFilings({ accessionNumber: ['N-1'], form: ['13F-NT'], filingDate: ['2026-11-16'], reportDate: ['2026-09-30'] }).map((f) => f.accession), ['N-1']);
+test('filing list: only the two latest holdings quarters and a newer notice are kept', () => {
+  const f = (accession, form, period, filedDate, extra = {}) => ({ accession, form, period, filedDate, holdings: 10, value: 1000, ...extra });
+  const list = [
+    f('N-9', '13F-NT', '2026-12-31', '2027-02-12', { holdings: null, value: null, reportedBy: [{ name: 'EXAMPLE PARENT INC', cik: '9999990' }] }),
+    f('A-4', '13F-HR', '2026-09-30', '2026-11-16'),
+    f('A-3x', '13F-HR/A', '2026-09-30', '2026-11-20', { amendmentType: 'NEW HOLDINGS' }),
+    f('F-1', '13F-CTR', '2026-09-30', '2026-11-05'),
+    f('A-3', '13F-HR', '2026-06-30', '2026-08-14'),
+    f('A-2', '13F-HR', '2026-03-31', '2026-05-15'),
+    f('A-1', '13F-HR', '2025-12-31', '2026-02-17'),
+  ];
+  const kept = select13FFilings(list);
+  assert.deepEqual(kept.map((x) => x.accession), ['A-4', 'A-3x', 'A-3', 'N-9']);
+  assert.deepEqual(kept.find((x) => x.accession === 'A-3x').amendmentType, 'NEW HOLDINGS');
+  assert.deepEqual(kept.find((x) => x.accession === 'N-9').reportedBy, [{ name: 'EXAMPLE PARENT INC', cik: '9999990' }]);
+  assert.deepEqual(select13FFilings([f('N-1', '13F-NT', '2026-09-30', '2026-11-16')]).map((x) => x.accession), ['N-1']);
   assert.deepEqual(select13FFilings(undefined), []);
 });
 
@@ -266,7 +331,8 @@ test('aggregate: dashboard, consensus, stock pages and manager status', async ()
   assert.equal(inv.rows[0].w, 0.6522);
   assert.equal(inv.concentration.positions, 4);
   assert.equal(inv.concentration.top1, 0.6522);
-  assert.ok(inv.cur.filingUrl.endsWith('/a1-index.html'));
+  assert.equal(inv.cur.filingUrl, 'https://13f.info/13f/a1');
+  assert.equal(inv.cur.officialUrl, 'https://www.sec.gov/Archives/edgar/data/1/a1/a1-index.html', 'a plain link to the official filing page, for checking');
   const sold = inv.rows.find((r) => r.t === 'EX04');
   assert.equal(sold.status, 'sold_out');
   assert.equal(sold.value, 0);
@@ -436,41 +502,55 @@ test('splits: share-count history is read only around the two quarter-ends', () 
 
 // ---- the job end to end against a fake EDGAR ----
 
-test('job: check, download, map and publish through a fake EDGAR', async () => {
-  const submissions = {
-    name: 'EXAMPLE CAPITAL MANAGEMENT LP',
-    filings: { recent: {
-      accessionNumber: ['0009999991-26-000004', '0009999991-26-000003'],
-      form: ['13F-HR', '13F-HR'],
-      filingDate: ['2026-11-16', '2026-08-14'],
-      reportDate: ['2026-09-30', '2026-06-30'],
-      acceptanceDateTime: ['2026-11-16T21:00:04.000Z', '2026-08-14T21:05:12.000Z'],
-    } },
+// ---- the job, through a stand-in for 13f.info ----
+
+function fakeThirteenFInfo({ refuseOn = null } = {}) {
+  const lists = {
+    9999991: { name: 'EXAMPLE CAPITAL MANAGEMENT LP', filings: [
+      { accession: '0009999991-26-000004', form: '13F-HR', period: '2026-09-30', filedDate: '2026-11-16', holdings: 7, value: 1_295_000_000 },
+      { accession: '0009999991-26-000003', form: '13F-HR', period: '2026-06-30', filedDate: '2026-08-14', holdings: 4, value: 1_020_000_000 },
+    ] },
+    9999992: { name: 'EXAMPLE ADVISERS LP', filings: [
+      { accession: '0009999992-26-000009', form: '13F-NT', period: '2026-09-30', filedDate: '2026-11-16', holdings: null, value: null, reportedBy: [{ name: 'EXAMPLE PARENT INC', cik: '9999990' }] },
+    ] },
   };
-  const noticeSubs = { name: 'EXAMPLE ADVISERS LP', filings: { recent: { accessionNumber: ['0009999992-26-000009'], form: ['13F-NT'], filingDate: ['2026-11-16'], reportDate: ['2026-09-30'], acceptanceDateTime: [''] } } };
-  const urls = [];
-  const edgar = async (url, opts) => {
-    urls.push(url);
-    assert.match(opts.headers['User-Agent'], /desk@realfirm\.io/);
-    if (url.endsWith('CIK0009999991.json')) return Response.json(submissions);
-    if (url.endsWith('CIK0009999992.json')) return Response.json(noticeSubs);
-    if (url.endsWith('CIK0009999999.json')) return new Response('', { status: 404 });
-    if (url.endsWith('0009999991-26-000004.txt')) return new Response(fx('13f-q3.txt'));
-    if (url.endsWith('0009999991-26-000003.txt')) return new Response(fx('13f-q2.txt'));
-    if (url.endsWith('0009999992-26-000009.txt')) return new Response(fx('13f-nt.txt'));
-    return new Response('unexpected', { status: 500 });
+  const holdings = {
+    '0009999991-26-000004': q3.positions.map((p) => (p.cusip === '111111101' && !p.putCall ? { ...p, ticker: 'EXSM' } : p)),
+    '0009999991-26-000003': q2.positions,
   };
+  return {
+    name: '13f.info',
+    stats: { requests: 0 },
+    calls: [],
+    async listFilings(cik) { this.calls.push(`list:${cik}`); this.stats.requests += 1; return lists[cik] ?? null; },
+    async getFiling(f) {
+      this.calls.push(`get:${f.accession}`);
+      this.stats.requests += 1;
+      if (refuseOn?.(f.accession)) throw new SourceAccessError('13f.info refused the request (HTTP 403).', { status: 403, source: '13f.info' });
+      const positions = holdings[f.accession];
+      if (!positions) return null;
+      const value = positions.reduce((t, p) => t + p.value, 0);
+      return { cover: { isAmendment: false, amendmentType: null }, acceptedAt: null, filedDate: f.filedDate, positions, totals: { value, positions: positions.length, lines: positions.length }, warnings: [] };
+    },
+  };
+}
+
+const MANAGERS = [{ cik: '9999991', label: 'Example Capital' }, { cik: '9999992', label: 'Example Advisers' }, { cik: '9999999', label: 'Typo' }];
+const run13 = (stores, source, opts = {}, env = {}) => runJob({ name: '13f', stores, budgetMs: 60_000, runner: 'test', env, settings, quiet: true }, (ctx) => run13F(ctx, { source, managers: MANAGERS, ...opts }));
+
+test('job: check, download, map and publish through a stand-in for 13f.info', async () => {
+  const asked = [];
   const figi = async (_url, opts) => {
     const jobs = JSON.parse(opts.body);
     assert.equal(opts.headers['X-OPENFIGI-APIKEY'], 'k');
+    asked.push(...jobs.map((j) => j.idValue));
     return Response.json(jobs.map((j) => (j.idValue === '55555B5A5' ? { warning: 'No identifier found.' } : { data: [{ ticker: `T${j.idValue.slice(0, 3)}`, name: 'N', marketSector: 'Equity', securityType2: 'Common Stock' }] })));
   };
   const stores = await openStores('memory');
-  const managers = [{ cik: '9999991', label: 'Example Capital' }, { cik: '9999992', label: 'Example Advisers' }, { cik: '9999999', label: 'Typo' }];
-  const sec = createSecClient({ userAgent: 'Desk desk@realfirm.io', perSecond: 9, fetchImpl: edgar });
+  const source = fakeThirteenFInfo();
   const env = { OPENFIGI_API_KEY: 'k' };
 
-  const first = await runJob({ name: '13f', stores, budgetMs: 60_000, runner: 'test', env, settings, quiet: true }, (ctx) => run13F(ctx, { sec, managers, fetchImpl: figi }));
+  const first = await run13(stores, source, { fetchImpl: figi }, env);
   assert.equal(first.ok, true, first.error);
   assert.equal(first.done, true);
   assert.equal(first.summary.thisRun.checked, 3);
@@ -478,32 +558,61 @@ test('job: check, download, map and publish through a fake EDGAR', async () => {
   assert.equal(first.summary.filed, 1);
   assert.equal(first.summary.periodLabel, 'Q3 2026');
   assert.ok(first.notes.some((n) => /Example Advisers.*EXAMPLE PARENT INC/.test(n)), 'a manager that only files notices is called out');
-  assert.ok(first.notes.some((n) => /Typo.*not found on EDGAR/.test(n)), 'a wrong CIK is called out');
+  assert.ok(first.notes.some((n) => /Typo.*no manager with this CIK/.test(n)), 'a wrong CIK is called out');
 
   const inv = await stores.pub.getJSON('13f/investor/9999991.json');
-  assert.equal(inv.name, 'EXAMPLE CAPITAL MANAGEMENT LP');
   assert.equal(inv.cur.value, 1_295_000_000);
   assert.equal(inv.rows.find((r) => r.cusip === '222222202').t, 'T222');
   assert.equal(inv.rows.find((r) => r.cusip === '55555B5A5').t, null);
   assert.equal(inv.rows.find((r) => r.cusip === '44444A404').split.ratio, 10);
+  assert.equal(inv.rows.find((r) => r.cusip === '111111101' && !r.putCall).t, 'EXSM', 'a ticker the source lists is used as it is');
+  assert.ok(!asked.includes('111111101'), 'and OpenFIGI is not asked about it');
   const status = await stores.pub.getJSON('status/13f.json');
   assert.equal(status.ok, true);
   assert.equal(status.lastRunner, 'test');
-  assert.deepEqual((await stores.pub.getJSON('ref/universe.json')).tickers.includes('T111'), true);
+  assert.deepEqual((await stores.pub.getJSON('ref/universe.json')).tickers.includes('EXSM'), true);
   assert.equal(await stores.pub.getJSON('13f/state.json'), null, 'job state is never written to the public store');
 
-  // A second run inside the check interval makes no SEC requests at all.
-  const before = urls.length;
-  const second = await runJob({ name: '13f', stores, budgetMs: 60_000, runner: 'test', env, settings, quiet: true }, (ctx) => run13F(ctx, { sec, managers, fetchImpl: figi }));
+  // A second run inside the check interval makes no requests at all.
+  const before = source.calls.length;
+  const second = await run13(stores, source, { fetchImpl: figi }, env);
   assert.equal(second.ok, true);
-  assert.equal(urls.length, before);
+  assert.equal(source.calls.length, before);
   assert.equal(second.summary.thisRun.fetched, 0);
+});
+
+test('job: a refusal from the source stops the run, keeps what was saved, and the next run carries on', async () => {
+  const stores = await openStores('memory');
+  let refuse = true;
+  const source = fakeThirteenFInfo({ refuseOn: (accession) => refuse && accession.endsWith('000003') });
+  const first = await run13(stores, source, { fetchImpl: async () => Response.json([]) });
+  assert.equal(first.ok, false);
+  assert.equal(first.errorType, 'SourceAccessError');
+  assert.match(first.error, /refused the request/);
+  const getsBefore = source.calls.filter((c) => c.startsWith('get:')).length;
+  assert.equal(getsBefore, 2, 'the newest quarter was read, then the refused one stopped the run');
+
+  refuse = false;
+  source.calls.length = 0;
+  const second = await run13(stores, source, { fetchImpl: async () => Response.json([]) });
+  assert.equal(second.ok, true, second.error);
+  assert.deepEqual(source.calls, ['get:0009999991-26-000003'], 'only the missing filing is requested; nothing is read twice');
+  assert.equal(second.summary.thisRun.fetched, 1);
+});
+
+test('job: a filing the source has no data for is retried a few times and then left alone', async () => {
+  const stores = await openStores('memory');
+  const source = fakeThirteenFInfo();
+  const original = source.getFiling.bind(source);
+  source.getFiling = async (f) => (f.accession.endsWith('000003') ? (source.calls.push(`get:${f.accession}`), null) : original(f));
+  for (let i = 0; i < 4; i += 1) await run13(stores, source, { force: true, fetchImpl: async () => Response.json([]) });
+  assert.equal(source.calls.filter((c) => c === 'get:0009999991-26-000003').length, 3, 'three attempts, no more');
 });
 
 test('job: a run with almost no time left saves its place and reports that it is not finished', async () => {
   const stores = await openStores('memory');
-  const sec = createSecClient({ userAgent: 'Desk desk@realfirm.io', perSecond: 9, fetchImpl: async () => { throw new Error('should not be called'); } });
-  const res = await runJob({ name: '13f', stores, budgetMs: 1000, runner: 'test', env: {}, settings, quiet: true }, (ctx) => run13F(ctx, { sec, managers: [{ cik: '1', label: 'A' }] }));
+  const source = { name: '13f.info', stats: { requests: 0 }, async listFilings() { throw new Error('should not be called'); }, async getFiling() { throw new Error('should not be called'); } };
+  const res = await runJob({ name: '13f', stores, budgetMs: 1000, runner: 'test', env: {}, settings, quiet: true }, (ctx) => run13F(ctx, { source, managers: [{ cik: '1', label: 'A' }] }));
   assert.equal(res.ok, true);
   assert.equal(res.done, false);
 });

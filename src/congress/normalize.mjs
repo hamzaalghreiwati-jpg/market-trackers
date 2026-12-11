@@ -33,16 +33,21 @@ export function ownerLabel(text) {
   return text.trim();
 }
 
+/**
+ * A stable id for one transaction. `seq` is the position inside a report; it keeps two identical
+ * lines of the same report (two purchases of the same stock on the same day) from collapsing into one.
+ */
 export function tradeId(r) {
+  const parts = [r.chamber, r.member, r.ticker ?? r.asset, r.txDate, r.typeText, r.amountLabel, r.owner, r.link].map((x) => x ?? '').join('|');
   return createHash('sha1')
-    .update([r.chamber, r.member, r.ticker ?? r.asset, r.txDate, r.typeText, r.amountLabel, r.owner, r.link].map((x) => x ?? '').join('|'))
+    .update(r.seq == null ? parts : `${parts}|${r.seq}`)
     .digest('hex')
     .slice(0, 16);
 }
 
 /**
  * @param raw fields: chamber, member, state, district, symbol, asset, assetType, typeText,
- *            txDate, disclosedDate, amount, owner, link, comment
+ *            txDate, disclosedDate, amount, owner, link, comment, seq (optional, see tradeId)
  */
 export function normalizeTrade(raw, source) {
   const txDate = anyToIso(raw.txDate);
@@ -69,8 +74,9 @@ export function normalizeTrade(raw, source) {
     amountLabel: amount.label,
     owner: ownerLabel(raw.owner),
     link: /^https:\/\//.test(raw.link ?? '') ? raw.link : null,
+    comment: raw.comment ? String(raw.comment).replace(/\s+/g, ' ').trim().slice(0, 200) : null,
     source,
   };
-  row.id = tradeId(row);
+  row.id = tradeId({ ...row, seq: raw.seq ?? null });
   return row;
 }

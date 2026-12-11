@@ -1,8 +1,8 @@
 {
   "about": "Tunable settings. Changing a value here needs a deploy (Netlify functions bundle this file) and takes effect on the next refresh.",
-  "sec": {
-    "maxRequestsPerSecond": 5,
-    "maxConcurrent": 4
+  "sources": {
+    "requestsPerSecond": 1,
+    "maxConcurrent": 1
   },
   "thirteenF": {
     "checkIntervalHours": 20,
@@ -14,10 +14,17 @@
   "form4": {
     "windowDays": 30,
     "clusterWindowDays": 14,
-    "clusterMinInsiders": 3
+    "clusterMinInsiders": 3,
+    "minBuyAmount": 0,
+    "minSaleAmount": 100000,
+    "recentDays": 3,
+    "cycleGapMinutes": 20,
+    "quietGapMinutes": 240,
+    "fullEveryHours": 24
   },
   "congress": {
-    "windowDays": 120
+    "windowDays": 120,
+    "reportsPerRun": 40
   },
   "prices": {
     "provider": "twelvedata",
@@ -26,10 +33,5 @@
     "quoteTtlMinutes": 15,
     "seriesTtlHours": 20,
     "dailyRequestBudget": 700
-  },
-  "enrich": {
-    "universe": 600,
-    "lookupsPerRun": 90,
-    "sharesMaxAgeDays": 45
   }
 }

@@ -5,19 +5,31 @@
 import { daysBetween } from '../lib/dates.mjs';
 
 /**
+ * One key for "the same company" across rows: its CIK when the source gives
+ * one, otherwise its ticker, otherwise its name.
+ */
+export function issuerKey(row) {
+  if (row.issuerCik) return `cik:${Number(row.issuerCik)}`;
+  if (row.ticker) return `sym:${String(row.ticker).toUpperCase()}`;
+  const name = String(row.issuer ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return name ? `name:${name}` : null;
+}
+
+/**
  * @param rows   feed rows (objects)
  * @returns one cluster per issuer: the window with the most distinct buyers
  */
 export function findClusters(rows, { windowDays = 14, minInsiders = 3 } = {}) {
   const byIssuer = new Map();
   for (const r of rows) {
-    if (r.code !== 'P' || r.amend || !r.issuerCik || !r.txDate) continue;
-    if (!byIssuer.has(r.issuerCik)) byIssuer.set(r.issuerCik, []);
-    byIssuer.get(r.issuerCik).push(r);
+    const key = r.issuerKey ?? issuerKey(r);
+    if (r.code !== 'P' || r.amend || !key || !r.txDate) continue;
+    if (!byIssuer.has(key)) byIssuer.set(key, []);
+    byIssuer.get(key).push(r);
   }
 
   const clusters = [];
-  for (const [issuerCik, list] of byIssuer) {
+  for (const [key, list] of byIssuer) {
     list.sort((a, b) => a.txDate.localeCompare(b.txDate));
     let best = null;
     let start = 0;
@@ -43,7 +55,8 @@ export function findClusters(rows, { windowDays = 14, minInsiders = 3 } = {}) {
     }
     const first = best.rows[0];
     clusters.push({
-      issuerCik,
+      issuerKey: key,
+      issuerCik: first.issuerCik ?? null,
       ticker: first.ticker ?? null,
       issuer: first.issuer,
       sector: first.sector ?? null,
@@ -61,5 +74,5 @@ export function findClusters(rows, { windowDays = 14, minInsiders = 3 } = {}) {
 }
 
 export function inCluster(row, cluster) {
-  return row.code === 'P' && !row.amend && row.issuerCik === cluster.issuerCik && row.txDate >= cluster.from && row.txDate <= cluster.to;
+  return row.code === 'P' && !row.amend && (row.issuerKey ?? issuerKey(row)) === cluster.issuerKey && row.txDate >= cluster.from && row.txDate <= cluster.to;
 }
